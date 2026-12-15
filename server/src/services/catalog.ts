@@ -1,0 +1,265 @@
+import * as cheerio from 'cheerio';
+import type { Powertrain } from '@prisma/client';
+import { withSystem } from '../db.js';
+import { config } from '../config.js';
+import { audit } from '../lib/audit.js';
+import type { Ctx } from '../auth/context.js';
+
+/**
+ * Official FOTON model catalog synchronization.
+ *
+ * Source: the official CP FOTON Thailand website (CATALOG_SOURCE_URL).
+ * - Fetches the public model listing and product pages only (no login, no
+ *   CAPTCHA bypass), politely rate limited, with an identifying User-Agent.
+ * - Never deletes models: missing ones are proposed as INACTIVE.
+ * - Produces a preview diff that an administrator must approve.
+ * - Only records values actually present on the page; nothing is invented.
+ */
+
+export function normalizeModelName(s: string): string {
+  return s
+    .normalize('NFKC')
+    .toUpperCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+export interface DiscoveredModel {
+  sourceKey: string;
+  officialName: string;
+  productCategory: string | null;
+  vehicleType: string | null;
+  engineType: string | null;
+  fuelType: string | null;
+  powertrain: Powertrain;
+  specs: Record<string, string>;
+  productUrl: string;
+  imageUrl: string | null;
+  brochureUrl: string | null;
+}
+
+const UA = 'Mozilla/5.0 (compatible; FotonServiceCommand-CatalogSync/1.0; +internal dealer aftersales system)';
+const DELAY_MS = config.isTest ? 0 : 1500;
+const MAX_PAGES = 80;
+
+type Fetcher = (url: string) => Promise<{ status: number; body: string }>;
+
+export const httpFetcher: Fetcher = async (url) => {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 90_000);
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml' }, signal: ctrl.signal, redirect: 'follow' });
+    return { status: r.status, body: await r.text() };
+  } finally {
+    clearTimeout(t);
+  }
+};
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Extract /models/... links from HTML, including Next.js flight payload strings. */
+export function extractModelLinks(html: string, base: string): string[] {
+  const $ = cheerio.load(html);
+  const origin = new URL(base).origin;
+  const out = new Set<string>();
+  const add = (href: string | undefined) => {
+    if (!href) return;
+    try {
+      const u = new URL(href.replace(/\\u002F/g, '/'), base);
+      if (u.origin !== origin) return;
+      const p = u.pathname.replace(/\/+$/, '');
+      if (/^\/(th\/|en\/)?models\/[^/]+(\/[^/]+)?$/i.test(p)) out.add(origin + p);
+    } catch { /* ignore malformed */ }
+  };
+  $('a[href]').each((_, el) => add($(el).attr('href')));
+  for (const m of html.matchAll(/["'(](\/(?:th\/|en\/)?models\/[a-zA-Z0-9%._~-]+(?:\/[a-zA-Z0-9%._~-]+)?)["')\\]/g)) add(m[1]);
+  return [...out];
+}
+
+function text($: cheerio.CheerioAPI, sel: string) {
+  return $(sel).first().text().replace(/\s+/g, ' ').trim();
+}
+
+const SPEC_KEYS: Record<string, keyof Pick<DiscoveredModel, 'engineType' | 'fuelType' | 'vehicleType'>> = {
+  'เครื่องยนต์': 'engineType', 'engine': 'engineType', 'รุ่นเครื่องยนต์': 'engineType', 'มอเตอร์': 'engineType', 'motor': 'engineType',
+  'เชื้อเพลิง': 'fuelType', 'fuel': 'fuelType', 'ระบบเชื้อเพลิง': 'fuelType', 'ประเภทเชื้อเพลิง': 'fuelType',
+  'ประเภทรถ': 'vehicleType', 'vehicle type': 'vehicleType', 'ลักษณะรถ': 'vehicleType',
+};
+
+/** Parse one product page. Returns null when the page does not look like a model page. */
+export function parseModelPage(html: string, url: string, categoryHint: string | null): DiscoveredModel | null {
+  const $ = cheerio.load(html);
+  const title = $('meta[property="og:title"]').attr('content')?.trim() || text($, 'h1') || $('title').text().trim();
+  if (!title || /404|not be found/i.test(title)) return null;
+  const officialName = (text($, 'h1') || title).replace(/\s*[|–-]\s*CP\s*FOTON.*$/i, '').trim();
+  if (!officialName) return null;
+
+  const specs: Record<string, string> = {};
+  $('table tr').each((_, tr) => {
+    const cells = $(tr).find('th,td');
+    if (cells.length >= 2) {
+      const k = $(cells[0]).text().replace(/\s+/g, ' ').trim();
+      const v = $(cells[1]).text().replace(/\s+/g, ' ').trim();
+      if (k && v && k.length < 120 && v.length < 300) specs[k] = v;
+    }
+  });
+  $('dl').each((_, dl) => {
+    const dts = $(dl).find('dt');
+    dts.each((i, dt) => {
+      const k = $(dt).text().replace(/\s+/g, ' ').trim();
+      const v = $(dt).next('dd').text().replace(/\s+/g, ' ').trim();
+      if (k && v && !specs[k]) specs[k] = v;
+    });
+  });
+
+  const picked: Partial<DiscoveredModel> = {};
+  for (const [k, v] of Object.entries(specs)) {
+    const key = Object.keys(SPEC_KEYS).find((sk) => k.toLowerCase().includes(sk));
+    if (key && !picked[SPEC_KEYS[key]]) picked[SPEC_KEYS[key]] = v;
+  }
+
+  const brochure = $('a[href]').toArray().map((a) => $(a).attr('href')!).find((h) => /\.pdf(\?|$)/i.test(h) || /brochure|โบรชัวร์/i.test(h));
+  const image = $('meta[property="og:image"]').attr('content') ?? null;
+  const evidence = `${officialName} ${categoryHint ?? ''} ${picked.fuelType ?? ''} ${picked.engineType ?? ''}`.toLowerCase();
+  let powertrain: Powertrain = 'UNKNOWN';
+  if (/\bev\b|electric|ไฟฟ้า|kwh|มอเตอร์ไฟฟ้า/.test(evidence)) powertrain = 'EV';
+  else if (/ดีเซล|diesel|เบนซิน|gasoline|ngv|cng/.test(evidence)) powertrain = 'ICE';
+
+  const abs = (h?: string | null) => { try { return h ? new URL(h, url).toString() : null; } catch { return null; } };
+  const path = new URL(url).pathname.replace(/\/+$/, '');
+  return {
+    sourceKey: path.replace(/^\/(th|en)\//, '/'),
+    officialName,
+    productCategory: categoryHint,
+    vehicleType: picked.vehicleType ?? null,
+    engineType: picked.engineType ?? null,
+    fuelType: picked.fuelType ?? null,
+    powertrain,
+    specs,
+    productUrl: url,
+    imageUrl: abs(image),
+    brochureUrl: abs(brochure),
+  };
+}
+
+/** Crawl listing → (category pages) → product pages. */
+export async function crawlCatalog(sourceUrl: string, fetcher: Fetcher = httpFetcher) {
+  const errors: string[] = [];
+  let pagesFetched = 0;
+  const get = async (u: string) => {
+    if (pagesFetched >= MAX_PAGES) throw new Error('Page limit reached');
+    if (pagesFetched > 0) await sleep(DELAY_MS);
+    pagesFetched++;
+    const r = await fetcher(u);
+    if (r.status >= 400) throw new Error(`HTTP ${r.status} for ${u}`);
+    return r.body;
+  };
+  const listing = await get(sourceUrl);
+  const firstLevel = extractModelLinks(listing, sourceUrl);
+  const models = new Map<string, DiscoveredModel>();
+  for (const link of firstLevel) {
+    try {
+      const html = await get(link);
+      const segs = new URL(link).pathname.replace(/^\/(th|en)\//, '/').split('/').filter(Boolean);
+      const children = extractModelLinks(html, link).filter((l) => l !== link && new URL(l).pathname.split('/').filter(Boolean).length > segs.length);
+      if (children.length > 0) {
+        // Category page: product links live underneath it
+        const category = text(cheerio.load(html), 'h1') || decodeURIComponent(segs[segs.length - 1]);
+        for (const c of children) {
+          try {
+            const m = parseModelPage(await get(c), c, category);
+            if (m) models.set(m.sourceKey, m);
+          } catch (e) { errors.push(String((e as Error).message)); }
+        }
+      } else {
+        const m = parseModelPage(html, link, null);
+        if (m) models.set(m.sourceKey, m);
+      }
+    } catch (e) {
+      errors.push(String((e as Error).message));
+    }
+  }
+  return { models: [...models.values()], errors, pagesFetched };
+}
+
+export interface CatalogDiff {
+  added: DiscoveredModel[];
+  changed: { id: string; sourceKey: string; before: Record<string, unknown>; after: DiscoveredModel }[];
+  missing: { id: string; sourceKey: string; officialName: string }[];
+  unchanged: number;
+  errors: string[];
+}
+
+export async function runCatalogSync(ctx: Ctx | null, trigger: 'MANUAL' | 'SCHEDULED', fetcher: Fetcher = httpFetcher) {
+  const sourceUrl = config.catalogSourceUrl;
+  const run = await withSystem((tx) => tx.catalogSyncRun.create({ data: { trigger, status: 'RUNNING', sourceUrl, startedById: ctx?.user.id ?? null } }));
+  try {
+    const { models, errors, pagesFetched } = await crawlCatalog(sourceUrl, fetcher);
+    if (models.length === 0) {
+      throw new Error(`No models could be read from the official site${errors.length ? `: ${errors.slice(0, 3).join('; ')}` : ''}. The existing catalog remains in use.`);
+    }
+    const diff = await withSystem(async (tx) => {
+      const existing = await tx.officialVehicleModel.findMany({ where: { sourceType: 'OFFICIAL' } });
+      const byKey = new Map(existing.map((e) => [e.sourceKey, e]));
+      const d: CatalogDiff = { added: [], changed: [], missing: [], unchanged: 0, errors };
+      for (const m of models) {
+        const e = byKey.get(m.sourceKey);
+        if (!e) d.added.push(m);
+        else if (e.officialName !== m.officialName || e.productCategory !== m.productCategory || e.imageUrl !== m.imageUrl || e.status !== 'ACTIVE' || JSON.stringify(e.specs ?? {}) !== JSON.stringify(m.specs)) {
+          d.changed.push({ id: e.id, sourceKey: e.sourceKey, before: { officialName: e.officialName, productCategory: e.productCategory, status: e.status }, after: m });
+        } else d.unchanged++;
+      }
+      const found = new Set(models.map((m) => m.sourceKey));
+      for (const e of existing) if (!found.has(e.sourceKey) && e.status === 'ACTIVE') d.missing.push({ id: e.id, sourceKey: e.sourceKey, officialName: e.officialName });
+      await tx.catalogSyncRun.update({ where: { id: run.id }, data: { status: 'PREVIEW_READY', finishedAt: new Date(), pagesFetched, diff: d as never, error: errors.length ? errors.slice(0, 20).join('\n') : null } });
+      return d;
+    });
+    return { runId: run.id, status: 'PREVIEW_READY', diff };
+  } catch (e) {
+    await withSystem((tx) => tx.catalogSyncRun.update({ where: { id: run.id }, data: { status: 'FAILED', finishedAt: new Date(), error: String((e as Error).message).slice(0, 2000) } }));
+    return { runId: run.id, status: 'FAILED', error: String((e as Error).message) };
+  }
+}
+
+/** Apply an approved preview. Historical vehicle/job records keep their own name snapshots. */
+export async function applyCatalogSync(ctx: Ctx, runId: string, opts: { deactivateMissing: boolean }) {
+  return withSystem(async (tx) => {
+    const run = await tx.catalogSyncRun.findUnique({ where: { id: runId } });
+    if (!run || run.status !== 'PREVIEW_READY' || !run.diff) throw new Error('Sync preview is not available for applying');
+    const d = run.diff as unknown as CatalogDiff;
+    const now = new Date();
+    for (const m of d.added) {
+      await tx.officialVehicleModel.upsert({
+        where: { sourceKey: m.sourceKey },
+        create: { ...m, specs: m.specs as never, normalizedName: normalizeModelName(m.officialName), sourceType: 'OFFICIAL', sourceWebsite: new URL(run.sourceUrl).origin, lastVerifiedAt: now, status: 'ACTIVE' },
+        update: {},
+      });
+    }
+    for (const c of d.changed) {
+      const before = await tx.officialVehicleModel.findUnique({ where: { id: c.id } });
+      if (!before) continue;
+      const nameChanged = before.officialName !== c.after.officialName;
+      await tx.officialVehicleModel.update({
+        where: { id: c.id },
+        data: {
+          officialName: c.after.officialName, normalizedName: normalizeModelName(c.after.officialName), productCategory: c.after.productCategory,
+          vehicleType: c.after.vehicleType, engineType: c.after.engineType, fuelType: c.after.fuelType, powertrain: c.after.powertrain,
+          specs: c.after.specs as never, productUrl: c.after.productUrl, imageUrl: c.after.imageUrl, brochureUrl: c.after.brochureUrl,
+          lastVerifiedAt: now, status: 'ACTIVE', catalogVersion: nameChanged ? before.catalogVersion + 1 : before.catalogVersion,
+        },
+      });
+      if (nameChanged) {
+        // Keep the previous official name resolvable for reporting/search
+        const alias = normalizeModelName(before.officialName);
+        await tx.modelAlias.upsert({ where: { alias }, create: { alias, original: before.officialName, modelId: before.id }, update: {} });
+      }
+    }
+    if (opts.deactivateMissing) {
+      for (const m of d.missing) await tx.officialVehicleModel.update({ where: { id: m.id }, data: { status: 'INACTIVE' } });
+    }
+    const unchangedKeys = await tx.officialVehicleModel.findMany({ where: { sourceType: 'OFFICIAL', status: 'ACTIVE' }, select: { id: true } });
+    await tx.officialVehicleModel.updateMany({ where: { id: { in: unchangedKeys.map((u) => u.id) } }, data: { lastVerifiedAt: now } });
+    await tx.catalogSyncRun.update({ where: { id: runId }, data: { status: 'APPLIED', appliedAt: now, appliedById: ctx.user.id } });
+    await audit(tx, ctx, { action: 'CATALOG_SYNC_APPLY', entity: 'CatalogSyncRun', entityId: runId, after: { added: d.added.length, changed: d.changed.length, deactivated: opts.deactivateMissing ? d.missing.length : 0 } });
+    return { added: d.added.length, changed: d.changed.length, deactivated: opts.deactivateMissing ? d.missing.length : 0 };
+  });
+}
