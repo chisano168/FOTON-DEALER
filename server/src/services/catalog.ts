@@ -71,7 +71,8 @@ export function extractModelLinks(html: string, base: string): string[] {
     } catch { /* ignore malformed */ }
   };
   $('a[href]').each((_, el) => add($(el).attr('href')));
-  for (const m of html.matchAll(/["'(](\/(?:th\/|en\/)?models\/[a-zA-Z0-9%._~-]+(?:\/[a-zA-Z0-9%._~-]+)?)["')\\]/g)) add(m[1]);
+  const unescaped = html.replace(/\\u002F/gi, '/').replace(/\\\//g, '/');
+  for (const m of unescaped.matchAll(/["'(](\/(?:th\/|en\/)?models\/[a-zA-Z0-9%._~-]+(?:\/[a-zA-Z0-9%._~-]+)?)["')\\]/g)) add(m[1]);
   return [...out];
 }
 

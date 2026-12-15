@@ -99,6 +99,7 @@ catalogRouter.post('/sync-runs/:id/discard', requirePerm('catalog.manage'), asyn
 catalogRouter.get('/custom-requests', requirePerm('model.review'), async (req, res) => {
   const ctx = req.ctx!;
   const status = qstr(req.query.status);
+  if (status && !['PENDING_MODEL_REVIEW', 'INFO_REQUESTED', 'APPROVED', 'MAPPED', 'REJECTED'].includes(status)) throw badRequest('Unknown status filter');
   const items = await db(ctx, async (tx) => {
     const rows = await tx.customModelRequest.findMany({ where: { dealerId: { in: ctx.dealerIds }, ...(status ? { status: status as never } : {}) }, orderBy: { createdAt: 'desc' }, take: 300 });
     const vehicles = await tx.vehicle.groupBy({ by: ['customModelRequestId'], where: { customModelRequestId: { in: rows.map((r) => r.id) } }, _count: true });
