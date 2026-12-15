@@ -40,7 +40,9 @@ export async function backupDatabase(trigger: 'SCHEDULED' | 'MANUAL', userId?: s
   await fsp.mkdir(config.backupDir, { recursive: true });
   const rec = await withSystem((tx) => tx.backupRecord.create({ data: { kind: 'DATABASE', trigger, status: 'RUNNING', startedById: userId ?? null } }));
   const file = path.join(config.backupDir, `foton-db-${stamp()}.dump`);
-  const r = await run(bin('pg_dump'), ['--format=custom', '--no-owner', '--file', file, pgUrl()]);
+  // Tables use FORCE ROW LEVEL SECURITY, so even the owner is filtered. Dump with row security
+  // enabled and the system-scope flag set for this session only, so every dealer's rows are included.
+  const r = await run(bin('pg_dump'), ['--enable-row-security', '--format=custom', '--no-owner', '--file', file, pgUrl()], { PGOPTIONS: '-c app.bypass_rls=on' });
   if (r.code !== 0) {
     await withSystem((tx) => tx.backupRecord.update({ where: { id: rec.id }, data: { status: 'FAILED', finishedAt: new Date(), error: r.stderr.slice(0, 2000) } }));
     return { ok: false, error: r.stderr };

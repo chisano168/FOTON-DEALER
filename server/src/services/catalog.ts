@@ -56,6 +56,38 @@ export const httpFetcher: Fetcher = async (url) => {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * robots.txt check (RFC 9309 subset): rules from the group for our agent token, else the `*` group;
+ * longest matching Allow/Disallow prefix wins (`*` wildcard and `$` end anchor supported).
+ */
+export function robotsAllows(robotsTxt: string, pathname: string, agentToken = 'fotonservicecommand'): boolean {
+  type Rule = { allow: boolean; pattern: string };
+  const groups: { agents: string[]; rules: Rule[] }[] = [];
+  let cur: { agents: string[]; rules: Rule[] } | null = null;
+  let lastWasAgent = false;
+  for (const raw of robotsTxt.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const key = m[1]!.toLowerCase(); const val = m[2]!.trim();
+    if (key === 'user-agent') {
+      if (!cur || !lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+      cur.agents.push(val.toLowerCase()); lastWasAgent = true;
+    } else if ((key === 'allow' || key === 'disallow') && cur) {
+      lastWasAgent = false;
+      if (val) cur.rules.push({ allow: key === 'allow', pattern: val });
+    } else lastWasAgent = false;
+  }
+  const mine = groups.filter((g) => g.agents.some((a) => a !== '*' && agentToken.includes(a)));
+  const rules = (mine.length ? mine : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.rules);
+  let best: Rule | null = null;
+  for (const r of rules) {
+    const re = new RegExp('^' + r.pattern.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$|\$$/, '$'));
+    if (re.test(pathname) && (!best || r.pattern.length > best.pattern.length || (r.pattern.length === best.pattern.length && r.allow))) best = r;
+  }
+  return best ? best.allow : true;
+}
+
 /** Extract /models/... links from HTML, including Next.js flight payload strings. */
 export function extractModelLinks(html: string, base: string): string[] {
   const $ = cheerio.load(html);
@@ -246,7 +278,9 @@ export function parseModelPage(html: string, url: string, categoryHint: string |
 export async function crawlCatalog(sourceUrl: string, fetcher: Fetcher = httpFetcher) {
   const errors: string[] = [];
   let pagesFetched = 0;
+  let robotsTxt = '';
   const get = async (u: string) => {
+    if (!robotsAllows(robotsTxt, new URL(u).pathname)) throw new Error(`Skipped (disallowed by robots.txt): ${new URL(u).pathname}`);
     if (pagesFetched >= MAX_PAGES) throw new Error('Page limit reached');
     if (pagesFetched > 0) await sleep(DELAY_MS);
     pagesFetched++;
@@ -254,6 +288,13 @@ export async function crawlCatalog(sourceUrl: string, fetcher: Fetcher = httpFet
     if (r.status >= 400) throw new Error(`HTTP ${r.status} for ${u}`);
     return r.body;
   };
+  // Respect the site's robots.txt. A missing file (4xx) means no restrictions; a server error
+  // means we cannot know the rules, so the crawl stops and the current catalog is kept.
+  const robotsUrl = new URL('/robots.txt', sourceUrl).href;
+  const robots = await fetcher(robotsUrl);
+  if (robots.status >= 500) throw new Error(`HTTP ${robots.status} for ${robotsUrl} — robots rules unknown, sync stopped`);
+  robotsTxt = robots.status < 400 ? robots.body : '';
+  if (!robotsAllows(robotsTxt, new URL(sourceUrl).pathname)) throw new Error('The official site\'s robots.txt disallows automated access to the model pages — use manual transcription');
   const listing = await get(sourceUrl);
   const firstLevel = extractModelLinks(listing, sourceUrl);
   const cats = listingCategories(listing);
@@ -292,6 +333,13 @@ export interface CatalogDiff {
   errors: string[];
 }
 
+/** Key-order-independent JSON (PostgreSQL JSONB does not preserve object key order). */
+export function canonical(v: unknown): string {
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v as object).sort().map((k) => JSON.stringify(k) + ':' + canonical((v as Record<string, unknown>)[k])).join(',') + '}';
+  return JSON.stringify(v ?? null);
+}
+
 export async function runCatalogSync(ctx: Ctx | null, trigger: 'MANUAL' | 'SCHEDULED', fetcher: Fetcher = httpFetcher) {
   const sourceUrl = config.catalogSourceUrl;
   const run = await withSystem((tx) => tx.catalogSyncRun.create({ data: { trigger, status: 'RUNNING', sourceUrl, startedById: ctx?.user.id ?? null } }));
@@ -307,7 +355,7 @@ export async function runCatalogSync(ctx: Ctx | null, trigger: 'MANUAL' | 'SCHED
       for (const m of models) {
         const e = byKey.get(m.sourceKey);
         if (!e) d.added.push(m);
-        else if (e.officialName !== m.officialName || e.productCategory !== m.productCategory || e.imageUrl !== m.imageUrl || e.status !== 'ACTIVE' || JSON.stringify(e.specs ?? {}) !== JSON.stringify(m.specs)) {
+        else if (e.officialName !== m.officialName || e.productCategory !== m.productCategory || (e.imageUrl ?? null) !== (m.imageUrl ?? null) || e.status !== 'ACTIVE' || canonical(e.specs ?? {}) !== canonical(m.specs ?? {})) {
           d.changed.push({ id: e.id, sourceKey: e.sourceKey, before: { officialName: e.officialName, productCategory: e.productCategory, status: e.status }, after: m });
         } else d.unchanged++;
       }

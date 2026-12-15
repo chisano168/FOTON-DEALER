@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
-import { extractModelLinks, listingCategories, normalizeModelName, parseModelPage, runCatalogSync, applyCatalogSync } from '../src/services/catalog.js';
+import { extractModelLinks, listingCategories, normalizeModelName, parseModelPage, runCatalogSync, applyCatalogSync, robotsAllows, crawlCatalog } from '../src/services/catalog.js';
 import { createUser, login, dealerSetup, receive, uniq, ensureReference, type Client } from './helpers.js';
 import type { Ctx } from '../src/auth/context.js';
 
@@ -125,6 +125,10 @@ describe('Catalog synchronization', () => {
     expect(inactive).toHaveLength(0);
     // Applying twice is refused
     expect((await admin.post(`/catalog/sync-runs/${r2.runId}/apply`, {})).status).toBe(400);
+    // Re-syncing an unchanged site reports no changes (JSONB key order must not matter)
+    const r3 = await runCatalogSync(adminCtx, 'MANUAL', fakeSite(tag, [{ slug: 'alpha', name: `ALPHA PRO ${tag}`, fuel: 'ดีเซล', engine: 'D1' }]).fetcher);
+    expect(r3.diff!.changed.filter((c) => keys.includes(c.sourceKey))).toHaveLength(0);
+    expect(r3.diff!.missing.map((m) => m.sourceKey)).not.toContain(keys[0]);
   });
 
   it('keeps the existing catalog when the official website is unavailable', async () => {
@@ -199,5 +203,25 @@ describe('Custom models and standardized reporting', () => {
     const total = rows.reduce((s, r) => s + r.totalJobs, 0);
     expect(total).toBe(0);
     expect((await A.c.get(`/analytics/models?dealerId=${B.dealer.id}`)).status).toBe(403);
+  });
+});
+
+describe('robots.txt compliance', () => {
+  it('applies the most specific Allow/Disallow rule for our agent or *', () => {
+    const txt = 'User-agent: *\nDisallow: /models/private\nAllow: /models/private/ok$\n\nUser-agent: OtherBot\nDisallow: /';
+    expect(robotsAllows(txt, '/models')).toBe(true);
+    expect(robotsAllows(txt, '/models/private/x')).toBe(false);
+    expect(robotsAllows(txt, '/models/private/ok')).toBe(true);
+    expect(robotsAllows('', '/models')).toBe(true);
+    expect(robotsAllows('User-agent: *\nDisallow: /', '/models')).toBe(false);
+    expect(robotsAllows('User-agent: *\nDisallow: /\n\nUser-agent: FotonServiceCommand\nAllow: /', '/models')).toBe(true);
+  });
+
+  it('does not crawl when robots.txt disallows the model pages', async () => {
+    const pages: Record<string, string> = { [ORIGIN + '/robots.txt']: 'User-agent: *\nDisallow: /models' };
+    const visited: string[] = [];
+    const fetcher = async (url: string) => { visited.push(url); return pages[url] ? { status: 200, body: pages[url]! } : { status: 404, body: '' }; };
+    await expect(crawlCatalog(`${ORIGIN}/models`, fetcher)).rejects.toThrow(/robots\.txt/);
+    expect(visited).toEqual([ORIGIN + '/robots.txt']);
   });
 });
