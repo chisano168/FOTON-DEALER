@@ -285,6 +285,9 @@ adminRouter.put('/settings/:key', requirePerm('settings.manage'), async (req, re
 });
 
 // ───────── Delay categories ─────────
+adminRouter.get('/delay-categories', requirePerm('settings.manage'), async (_req, res) => {
+  res.json({ items: await prisma.delayCategory.findMany({ orderBy: { sortOrder: 'asc' } }) });
+});
 adminRouter.put('/delay-categories', requirePerm('settings.manage'), async (req, res) => {
   const items = parse(z.array(z.object({
     code: z.string().trim().min(2).max(40).regex(/^[A-Z0-9_]+$/), nameTh: z.string().trim().min(1).max(120), nameEn: z.string().trim().min(1).max(120),

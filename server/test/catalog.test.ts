@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { config } from '../src/config.js';
 import { prisma } from '../src/db.js';
-import { extractModelLinks, normalizeModelName, parseModelPage, runCatalogSync, applyCatalogSync } from '../src/services/catalog.js';
+import { extractModelLinks, listingCategories, normalizeModelName, parseModelPage, runCatalogSync, applyCatalogSync } from '../src/services/catalog.js';
 import { createUser, login, dealerSetup, receive, uniq, ensureReference, type Client } from './helpers.js';
 import type { Ctx } from '../src/auth/context.js';
 
@@ -51,6 +51,32 @@ describe('Catalog parser', () => {
     expect(m.vehicleType).toBeNull(); // not on the page → not invented
     expect(m.brochureUrl).toContain('.pdf');
     expect(parseModelPage('<html><title>404 page could not be found</title></html>', `${ORIGIN}/models/x`, null)).toBeNull();
+  });
+
+  it('reads the structured product record embedded in official pages and ignores placeholders', () => {
+    const flight = (obj: unknown) => `<script>self.__next_f.push([1,${JSON.stringify(`5:${JSON.stringify(obj)}`)}])</script>`;
+    const listing = `<html><head><title>CP FOTON generic title</title></head><body>${flight({ data: [
+      { category: { title_th: 'รถบรรทุกผสมคอนกรีต', title_en: 'Mixer' }, products: [{ models: { slug: 'mix-1' } }] },
+    ] }).replace('5:{"data"', '5:{"data"')}</body></html>`;
+    expect(listingCategories(listing).get('mix-1')).toBe('รถบรรทุกผสมคอนกรีต (Mixer)');
+    const page = `<html><head><title>CP FOTON generic title</title></head><body>${flight({ modelData: {
+      name_th: 'Mix 1', name_en: 'Mix 1', slug: 'mix-1', is_ev: false, model_code: 'BJ-TEST', brochure: '/media/b.pdf', side_image: '/media/s.png',
+      truck: { name: 'รถบรรทุกผสมคอนกรีต (Mixer)' }, banner_text_th: 'lorem',
+      specification: { specs: [
+        { topic: { title: 'เครื่องยนต์', car_type: 'ice' }, sub_topics: [{ detail: '<p><span>Engine X1&nbsp;</span></p>', sub_topic: { title: 'รุ่น' } }, { detail: '-', sub_topic: { title: 'ระบบ' } }] },
+        { topic: { title: 'คุณสมบัติ', car_type: 'ice' }, sub_topics: [{ detail: 'Lorem ipsum dolor sit amet', sub_topic: { title: 'x' } }] },
+      ] },
+    } })}</body></html>`;
+    const m = parseModelPage(page, `${ORIGIN}/models/mix-1`, 'รถบรรทุกผสมคอนกรีต (Mixer)')!;
+    expect(m.officialName).toBe('Mix 1');
+    expect(m.vehicleType).toBe('รถบรรทุกผสมคอนกรีต (Mixer)');
+    expect(m.engineType).toBe('Engine X1');
+    expect(m.fuelType).toBeNull();
+    expect(m.powertrain).toBe('ICE');
+    expect(m.specs).toEqual({ 'เครื่องยนต์ / รุ่น': 'Engine X1', 'Model code': 'BJ-TEST' });
+    expect(m.brochureUrl).toBe(`${ORIGIN}/backend/media/b.pdf`);
+    // A page with only the generic site title is not turned into a model
+    expect(parseModelPage('<html><head><title>CP FOTON generic title</title></head><body></body></html>', `${ORIGIN}/models/x`, null)).toBeNull();
   });
 
   it('normalizes model names for alias matching', () => {

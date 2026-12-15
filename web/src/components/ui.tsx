@@ -77,11 +77,14 @@ export function Field({ label, hint, error, required, children, className }: { l
     </label>
   );
 }
-const inputCls = 'w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 transition focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 disabled:opacity-60';
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => <input ref={ref} className={clsx(inputCls, 'h-10', className)} {...p} />);
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...p }, ref) => <textarea ref={ref} className={clsx(inputCls, 'min-h-[84px] py-2', className)} {...p} />);
+const inputBase = 'rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 transition focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 disabled:opacity-60';
+/** Width defaults to full unless the caller sets an explicit w-* class (no class-merging library needed). */
+const withW = (c?: string) => (c && /(^|\s)w-/.test(c) ? '' : 'w-full');
+const inputCls = inputBase;
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => <input ref={ref} className={clsx(inputCls, withW(className), 'h-10', className)} {...p} />);
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...p }, ref) => <textarea ref={ref} className={clsx(inputCls, withW(className), 'min-h-[84px] py-2', className)} {...p} />);
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(({ className, children, ...p }, ref) => (
-  <select ref={ref} className={clsx(inputCls, 'h-10 pr-8', className)} {...p}>{children}</select>
+  <select ref={ref} className={clsx(inputCls, withW(className), 'h-10 pr-8', className)} {...p}>{children}</select>
 ));
 export function Checkbox({ label, checked, onChange, disabled }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (

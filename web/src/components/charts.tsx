@@ -23,7 +23,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: BarDa
 
 /** Ranked horizontal bars — magnitude comparison across nominal categories. */
 export function RankedBars({ data, onSelect, height, unit, empty }: { data: BarDatum[]; onSelect?: (d: BarDatum) => void; height?: number; unit?: string; empty?: ReactNode }) {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
   const [table, setTable] = useState(false);
   if (!data.length || data.every((d) => d.value === 0)) return <div className="py-8 text-center text-sm text-ink-2">{empty ?? t('noData')}</div>;
   const h = height ?? Math.max(120, data.length * 34 + 24);
@@ -31,7 +31,7 @@ export function RankedBars({ data, onSelect, height, unit, empty }: { data: BarD
     <div>
       <div className="mb-1 flex justify-end">
         <button onClick={() => setTable((x) => !x)} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="toggle table view">
-          {table ? <BarChart3 className="size-3.5" /> : <Table2 className="size-3.5" />}{table ? 'Chart' : 'Table'}
+          {table ? <BarChart3 className="size-3.5" /> : <Table2 className="size-3.5" />}{table ? pick('กราฟ', 'Chart') : pick('ตาราง', 'Table')}
         </button>
       </div>
       {table ? (

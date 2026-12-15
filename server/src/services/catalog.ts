@@ -76,6 +76,98 @@ export function extractModelLinks(html: string, base: string): string[] {
   return [...out];
 }
 
+
+/* ───────── Next.js flight payload (structured data embedded in the official pages) ───────── */
+/** Concatenate the `self.__next_f.push([1,"…"])` string chunks the site embeds in each page. */
+export function extractFlight(html: string): string {
+  let out = '';
+  for (const m of html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)) {
+    try { out += JSON.parse(m[1]) as string; } catch { /* skip malformed chunk */ }
+  }
+  return out;
+}
+
+/** Parse the JSON value that starts at the first `{` or `[` after `key` (balanced, string-aware). */
+export function jsonAfter(raw: string, key: string): unknown {
+  const at = raw.indexOf(key);
+  if (at < 0) return undefined;
+  let i = at + key.length;
+  while (i < raw.length && raw[i] !== '{' && raw[i] !== '[') i++;
+  const start = i;
+  let depth = 0, inStr = false, esc = false;
+  for (; i < raw.length; i++) {
+    const c = raw[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') { depth--; if (depth === 0) break; }
+  }
+  try { return JSON.parse(raw.slice(start, i + 1)); } catch { return undefined; }
+}
+
+const PLACEHOLDER = /lorem ipsum|^lorem$|^-+$|^n\/?a$/i;
+const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\s\u2028\u2029]+/g, ' ').trim() : '');
+const real = (v: unknown) => { const c = clean(v); return c && !PLACEHOLDER.test(c) ? c : ''; };
+
+/** Category titles from the listing page payload, keyed by product slug. */
+export function listingCategories(html: string): Map<string, string> {
+  const map = new Map<string, string>();
+  const flight = extractFlight(html);
+  const at = flight.indexOf('"data":[{"category"');
+  const data = at >= 0 ? jsonAfter(flight.slice(at), '"data":') : undefined;
+  if (!Array.isArray(data)) return map;
+  for (const c of data as { category?: { title_th?: string; title_en?: string }; products?: { models?: { slug?: string } }[] }[]) {
+    const th = real(c.category?.title_th), en = real(c.category?.title_en);
+    const title = th && en && th !== en ? `${th} (${en})` : th || en;
+    if (!title) continue;
+    for (const p of c.products ?? []) if (p.models?.slug) map.set(p.models.slug.toLowerCase(), title);
+  }
+  return map;
+}
+
+interface ModelData {
+  name_th?: string; name_en?: string; slug?: string; is_ev?: boolean; model_code?: string; brochure?: string | null; side_image?: string | null; banner_detail_image?: string | null;
+  truck?: { name?: string } | null;
+  specification?: { specs?: { topic?: { title?: string; car_type?: string }; sub_topics?: { detail?: string; sub_topic?: { title?: string } }[] }[] } | null;
+}
+
+/** Build a model record from the page's structured `modelData`; only values present at the source are kept. */
+function fromModelData(md: ModelData, url: string, categoryHint: string | null, mediaBase: string): DiscoveredModel | null {
+  const officialName = real(md.name_en) || real(md.name_th);
+  if (!officialName) return null;
+  const specs: Record<string, string> = {};
+  let engineType: string | null = null, fuelType: string | null = null;
+  const carTypes = new Set<string>();
+  for (const t of md.specification?.specs ?? []) {
+    const topic = real(t.topic?.title);
+    if (t.topic?.car_type) carTypes.add(String(t.topic.car_type).toLowerCase());
+    for (const st of t.sub_topics ?? []) {
+      const label = real(st.sub_topic?.title), value = real(st.detail);
+      if (!topic || !value) continue;
+      const key = label ? `${topic} / ${label}` : topic;
+      if (key.length < 160 && value.length < 300) specs[key] = value;
+      if (!engineType && /เครื่องยนต์|engine|มอเตอร์|motor/i.test(topic) && /รุ่น|model|แบบ|type/i.test(label)) engineType = value;
+      if (!fuelType && /เชื้อเพลิง|fuel/i.test(`${topic} ${label}`)) fuelType = value;
+    }
+  }
+  if (real(md.model_code)) specs['Model code'] = real(md.model_code);
+  let powertrain: Powertrain = 'UNKNOWN';
+  if (md.is_ev === true || carTypes.has('ev')) powertrain = 'EV';
+  else if (md.is_ev === false && carTypes.has('ice') && !carTypes.has('ev')) powertrain = 'ICE';
+  const media = (p?: string | null) => { if (!p || !real(p)) return null; try { return /^https?:/i.test(p) ? p : new URL(p.replace(/^\/+/, ''), mediaBase).toString(); } catch { return null; } };
+  const path = new URL(url).pathname.replace(/\/+$/, '');
+  return {
+    sourceKey: path.replace(/^\/(th|en)\//, '/'),
+    officialName: officialName.replace(/\s+/g, ' '),
+    productCategory: categoryHint,
+    vehicleType: real(md.truck?.name) || null,
+    engineType, fuelType, powertrain, specs,
+    productUrl: url,
+    imageUrl: media(md.side_image ?? md.banner_detail_image),
+    brochureUrl: media(md.brochure),
+  };
+}
+
 function text($: cheerio.CheerioAPI, sel: string) {
   return $(sel).first().text().replace(/\s+/g, ' ').trim();
 }
@@ -88,8 +180,16 @@ const SPEC_KEYS: Record<string, keyof Pick<DiscoveredModel, 'engineType' | 'fuel
 
 /** Parse one product page. Returns null when the page does not look like a model page. */
 export function parseModelPage(html: string, url: string, categoryHint: string | null): DiscoveredModel | null {
+  // Preferred: the structured product record embedded by the official site
+  const md = jsonAfter(extractFlight(html), '"modelData":') as ModelData | undefined;
+  if (md && typeof md === 'object' && !Array.isArray(md)) {
+    const origin = new URL(url).origin;
+    return fromModelData(md, url, categoryHint, `${origin}/backend/`);
+  }
   const $ = cheerio.load(html);
-  const title = $('meta[property="og:title"]').attr('content')?.trim() || text($, 'h1') || $('title').text().trim();
+  if (/404|not be found/i.test($('title').text())) return null;
+  // Fallback: visible headings only. The generic site <title> is never used as a model name.
+  const title = $('meta[property="og:title"]').attr('content')?.trim() || text($, 'h1');
   if (!title || /404|not be found/i.test(title)) return null;
   const officialName = (text($, 'h1') || title).replace(/\s*[|–-]\s*CP\s*FOTON.*$/i, '').trim();
   if (!officialName) return null;
@@ -156,6 +256,8 @@ export async function crawlCatalog(sourceUrl: string, fetcher: Fetcher = httpFet
   };
   const listing = await get(sourceUrl);
   const firstLevel = extractModelLinks(listing, sourceUrl);
+  const cats = listingCategories(listing);
+  const catOf = (link: string) => cats.get(decodeURIComponent(new URL(link).pathname.split('/').filter(Boolean).pop() ?? '').toLowerCase()) ?? null;
   const models = new Map<string, DiscoveredModel>();
   for (const link of firstLevel) {
     try {
@@ -172,7 +274,7 @@ export async function crawlCatalog(sourceUrl: string, fetcher: Fetcher = httpFet
           } catch (e) { errors.push(String((e as Error).message)); }
         }
       } else {
-        const m = parseModelPage(html, link, null);
+        const m = parseModelPage(html, link, catOf(link));
         if (m) models.set(m.sourceKey, m);
       }
     } catch (e) {
