@@ -90,4 +90,15 @@ describe('Authentication', () => {
     await prisma.$transaction(async (tx) => { await tx.$executeRaw`SELECT set_config('app.bypass_rls','on',true)`; await tx.dealer.update({ where: { id: d.id }, data: { status: 'SUSPENDED' } }); });
     expect((await c.get('/jobs')).status).toBe(401);
   });
+
+  it('blocks the API (server-side) until a temporary password is changed', async () => {
+    const d = await createDealer();
+    const u = await createUser('SERVICE_ADVISOR', d.id);
+    await prisma.user.update({ where: { id: u.id }, data: { mustChangePassword: true } });
+    const c = await login(u.username, { code: d.code });
+    expect((await c.get('/jobs')).status).toBe(403);
+    expect((await c.get('/auth/me')).body.user.mustChangePassword).toBe(true);
+    expect((await c.post('/auth/change-password', { currentPassword: PASSWORD, newPassword: 'Brand-New-Pass-42' })).status).toBe(200);
+    expect((await c.get('/jobs')).status).toBe(200);
+  });
 });

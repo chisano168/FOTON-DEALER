@@ -146,3 +146,15 @@ describe('Vehicle aging clock', () => {
     await expect(withScope({ dealerIds: [S.dealer.id] }, (tx) => tx.serviceJob.update({ where: { id: j.id }, data: { receivedAt: new Date() } }))).rejects.toThrow(/immutable/);
   });
 });
+
+describe('Aging filter', () => {
+  it('includes a vehicle received late on the boundary day (calendar-day aging)', async () => {
+    const S = await dealerSetup();
+    const lateBoundary = daysAgo(7, 22); // 22:00 Bangkok, 7 calendar days ago
+    const early = await receive(S.c, (await newVehicle(S.c)).id, lateBoundary);
+    const recent = await receive(S.c, (await newVehicle(S.c)).id, daysAgo(6, 1));
+    const ids = (await S.c.get('/jobs?agingMin=7&pageSize=100')).body.items.map((j: { id: string; agingDays: number }) => j.id);
+    expect(ids).toContain(early.id);
+    expect(ids).not.toContain(recent.id);
+  });
+});

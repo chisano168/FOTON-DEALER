@@ -19,6 +19,8 @@ export interface Ctx {
   dealerIds: string[];
   activeDealerId: string | null;
   isRegional: boolean;
+  /** Set when an administrator issued a temporary password; only /auth routes work until it is changed. */
+  mustChangePassword: boolean;
   ip: string | null;
 }
 
@@ -75,6 +77,7 @@ export async function sessionMiddleware(req: Request, _res: Response, next: Next
       dealerIds: active ? [active] : accessible,
       activeDealerId: active,
       isRegional,
+      mustChangePassword: session.user.mustChangePassword,
       ip: req.ip ?? null,
     };
     // Sliding activity timestamp (throttled to 1/min)
@@ -94,6 +97,12 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
     const h = req.get('x-csrf-token');
     if (!h || h !== req.ctx.csrfToken) return next(forbidden('Invalid or missing CSRF token'));
   }
+  next();
+}
+
+/** Blocks every API except /auth/* until a temporary password has been replaced. */
+export function requirePasswordCurrent(req: Request, _res: Response, next: NextFunction) {
+  if (req.ctx?.mustChangePassword) return next(forbidden('Password change required before continuing'));
   next();
 }
 

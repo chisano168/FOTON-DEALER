@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face { font-family: 'Sarabun'; src: url('/fonts/Sarabun-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Sarabun'; src: url('/fonts/Sarabun-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Sarabun'; src: url('/fonts/Sarabun-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+@theme {
+  --font-sans: 'Sarabun', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-navy: #0b1f3a;
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-serious: var(--serious);
+  --color-crit: var(--crit);
+  --animate-fade-up: fade-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+:root {
+  color-scheme: light;
+  --ink: #141a24;
+  --ink-2: #5a6475;
+  --ink-3: #8a93a3;
+  --page: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --line: #e3e7ee;
+  --brand: #1d5fd1;
+  --brand-ink: #ffffff;
+  --ok: #0a8a1f;
+  --warn: #b77900;
+  --serious: #d2611f;
+  --crit: #d0312f;
+  /* chart tokens (validated default palette) */
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+}
+.dark {
+  color-scheme: dark;
+  --ink: #e9edf3;
+  --ink-2: #a3acbb;
+  --ink-3: #6f7889;
+  --page: #0a0e15;
+  --surface: #121823;
+  --surface-2: #19202c;
+  --line: #263041;
+  --brand-ink: #ffffff;
+  --ok: #3cc456;
+  --warn: #fbb315;
+  --serious: #f18a59;
+  --crit: #ef5f60;
+  --chart-grid: #2a3240;
+  --chart-axis: #475063;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Large-text mode for low-literacy / older users */
+html.text-large { font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation: none !important; transition: none !important; }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+::selection { background: color-mix(in oklab, var(--brand) 25%, transparent); }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}

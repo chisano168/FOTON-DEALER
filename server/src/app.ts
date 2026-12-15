@@ -10,7 +10,7 @@ import { ZodError } from 'zod';
 import { MulterError } from 'multer';
 import { config } from './config.js';
 import { HttpError } from './lib/errors.js';
-import { requireAuth, sessionMiddleware } from './auth/context.js';
+import { requireAuth, requirePasswordCurrent, sessionMiddleware } from './auth/context.js';
 import { authRouter } from './routes/auth.js';
 import { adminRouter } from './routes/admin.js';
 import { masterRouter } from './routes/master.js';
@@ -56,6 +56,7 @@ export function createApp() {
   v1.use(sessionMiddleware);
   v1.use('/auth', authRouter);
   v1.use(requireAuth);
+  v1.use(requirePasswordCurrent);
   v1.use('/admin', adminRouter);
   v1.use('/master', masterRouter);
   v1.use('/jobs', jobsRouter);

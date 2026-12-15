@@ -4,7 +4,7 @@ import type { JobStatus, Prisma } from '@prisma/client';
 import { parse, paging, qstr, zOptStr, zOptDate, zDate } from '../lib/http.js';
 import { badRequest, conflict, forbidden, notFound } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
-import { agingDays } from '../lib/time.js';
+import { addDays, agingDays, bkkDate, bkkStartOfDay } from '../lib/time.js';
 import { db, requirePerm, writeDealerId, type Ctx } from '../auth/context.js';
 import type { Tx } from '../db.js';
 import { OPEN_STATUSES, TRANSITIONS, assertWritableJob, changeStatus, jobInScope, nextJobNo, recordStatus, touchProgress } from '../services/jobs.js';
@@ -34,7 +34,8 @@ function jobFilters(ctx: Ctx, q: Record<string, unknown>): Prisma.ServiceJobWher
   if (qstr(q.technicianId)) where.OR = [{ tasks: { some: { technicianId: qstr(q.technicianId) } } }, { diagnoses: { some: { technicianId: qstr(q.technicianId) } } }];
   if (q.vehicleDown === '1') where.vehicleDown = true;
   const agingMin = Number(q.agingMin);
-  if (agingMin > 0) where.receivedAt = { lte: new Date(Date.now() - agingMin * 86400000 + 7 * 3600000 - ((Date.now() + 7 * 3600000) % 86400000)) };
+  // Aging = Bangkok calendar days since reception: received before the start of (today - agingMin + 1).
+  if (agingMin > 0) where.receivedAt = { lt: bkkStartOfDay(addDays(bkkDate(), -agingMin + 1)) };
   const search = qstr(q.q);
   if (search) {
     where.AND = [{ OR: [
