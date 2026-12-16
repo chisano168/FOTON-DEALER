@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SENTINEL Aftersales Command — backup restore test.
+# APEX Aftersales Command — backup restore test.
 #
 # Restores a pg_dump custom-format backup into a TEMPORARY database, then proves it is usable:
 #   1. pg_restore completes with --exit-on-error

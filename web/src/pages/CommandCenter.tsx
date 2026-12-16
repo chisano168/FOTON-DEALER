@@ -321,19 +321,18 @@ export default function CommandCenter() {
   return (
     <div>
       {/* ───── Hero ───── */}
-      <section className="clip-cut relative mb-6 overflow-hidden rounded-md bg-premium p-5 sm:p-7 animate-fade-up">
-        <div aria-hidden className="kerb absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
-        <div aria-hidden className="pointer-events-none absolute -right-10 top-8 h-[3px] w-1/2 -rotate-[8deg] bg-gradient-to-l from-brand to-transparent" />
+      <section className="relative mb-6 overflow-hidden rounded-2xl bg-premium p-5 shadow-lift ring-1 ring-black/5 sm:p-7 animate-fade-up">
+        <div aria-hidden className="silver-line absolute inset-x-0 top-0 h-px" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 text-xs font-medium text-white/55">
-              <span className={clsx('inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em]', s?.period.isCurrent ? 'bg-brand text-white' : 'bg-white/10 text-white/70')}>
-                <span className={clsx('size-1.5 rounded-full', s?.period.isCurrent ? 'animate-live bg-white' : 'bg-white/50')} />
+              <span className={clsx('inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em]', s?.period.isCurrent ? 'bg-[#00c4b4]/15 text-[#2fe0cf]' : 'bg-white/10 text-white/70')}>
+                <span className={clsx('size-1.5 rounded-full', s?.period.isCurrent ? 'animate-live bg-[#2fe0cf]' : 'bg-white/50')} />
                 {s?.period.isCurrent ? (th ? 'สด' : 'Live') : (th ? 'ย้อนหลัง' : 'Historical')}
               </span>
               {s ? fmtDateTime(s.period.asOf, lang) : '…'}
             </div>
-            <h1 className="font-display mt-2 text-[26px] font-extrabold uppercase leading-none text-white sm:text-[34px]">{title}</h1>
+            <h1 className="text-silver mt-2 text-[26px] font-semibold leading-tight tracking-tight sm:text-[32px]">{title}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 no-print">
             {can('briefing.view') && (
@@ -344,17 +343,17 @@ export default function CommandCenter() {
             {can('report.generate') && <GenerateReportButton period={period} dealerId={dealerId} />}
           </div>
         </div>
-        <div className="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-white/[0.08] sm:grid-cols-4">
+        <div className="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/[0.08] sm:grid-cols-4">
           {hero.map((x) => {
             const v = k[x.key];
             const d = s ? delta(s, x.key) : null;
             const good = d !== null && d !== 0 && (x.key === 'delivered' || x.key === 'newJobs' ? d > 0 : d < 0);
             return (
               <button key={x.key} disabled={!s || !x.rows} onClick={() => s && x.rows && doDrill(x.label, x.rows(s))}
-                className="group bg-[#0a1228]/80 p-4 text-left transition enabled:hover:bg-[#13204a] sm:p-5">
-                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55"><span aria-hidden className="h-3 w-[3px] -skew-x-[14deg] bg-brand" />{heroLabel[x.key]}</p>
+                className="group bg-[#0e0f11]/80 p-4 text-left transition enabled:hover:bg-[#1b1d20] sm:p-5">
+                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55"><span aria-hidden className="h-3 w-[3px] rounded-full bg-[#2fe0cf]" />{heroLabel[x.key]}</p>
                 <div className="mt-2 flex items-end gap-2">
-                  <span className="font-display text-[36px] font-bold leading-none text-white sm:text-[44px]">
+                  <span className="font-display text-[36px] font-semibold leading-none text-white sm:text-[42px]">
                     {!s ? '—' : v === null || v === undefined ? <span className="text-base text-white/40">{t('insufficient')}</span> : num(v as number, 1)}
                   </span>
                   {d !== null && d !== 0 && (

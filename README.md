@@ -1,4 +1,4 @@
-# SENTINEL Aftersales Command
+# APEX Aftersales Command
 
 **Regional Aftersales Intelligence & Workshop Management for the FOTON dealer network**
 

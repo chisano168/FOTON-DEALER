@@ -43,20 +43,17 @@ export function LoginPage() {
   return (
     <div className="relative grid min-h-full lg:grid-cols-[1.1fr_1fr]">
       <div className="relative hidden overflow-hidden bg-premium lg:block">
-        <div aria-hidden className="kerb absolute inset-x-0 top-0 h-1" />
-        <div aria-hidden className="bg-checker absolute -right-10 bottom-0 h-56 w-[60%] [mask-image:linear-gradient(to_top_left,black,transparent_70%)]" />
-        <div aria-hidden className="absolute -left-20 top-[46%] h-[180px] w-[140%] -rotate-[8deg] bg-gradient-to-r from-transparent via-brand/25 to-transparent blur-2xl" />
-        <div aria-hidden className="absolute -right-24 top-24 h-[3px] w-[70%] -rotate-[8deg] bg-gradient-to-l from-brand to-transparent" />
-        <div aria-hidden className="absolute -right-24 top-[118px] h-px w-[50%] -rotate-[8deg] bg-gradient-to-l from-white/40 to-transparent" />
+        <div aria-hidden className="absolute -bottom-48 -left-40 size-[560px] rounded-full bg-[#00c4b4]/12 blur-3xl" />
+        <div aria-hidden className="silver-line absolute inset-x-12 top-[38%] h-px opacity-60" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Logo className="[&_svg]:size-12" />
+          <Logo className="[&_svg]:size-11" />
           <div className="max-w-xl animate-fade-up">
-            <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50"><span className="size-1.5 animate-live rounded-full bg-brand" />{lang === 'th' ? 'ศูนย์บัญชาการงานบริการหลังการขาย' : 'Aftersales command for the FOTON network'}</p>
-            <h1 className="font-display text-[54px] font-extrabold uppercase leading-[0.98]">{lang === 'th' ? <>ทุกคัน ทุกศูนย์<br /><span className="text-brand-grad">อยู่ในการควบคุม</span></> : <>Every vehicle.<br />Every dealer.<br /><span className="text-brand-grad">In command.</span></>}</h1>
+            <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50"><span className="size-1.5 rounded-full bg-[#2fe0cf]" />{lang === 'th' ? 'ศูนย์บัญชาการงานบริการหลังการขาย' : 'Aftersales command for the FOTON network'}</p>
+            <h1 className="text-[48px] font-semibold leading-[1.08] tracking-tight"><span className="text-silver">{lang === 'th' ? <>ทุกคัน ทุกศูนย์<br /></> : <>Every vehicle.<br />Every dealer.<br /></>}</span><span className="text-[#2fe0cf]">{lang === 'th' ? 'อยู่ในการควบคุม' : 'In command.'}</span></h1>
             <div className="mt-10 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10">
-              {(lang === 'th' ? [['S1', 'รับรถ'], ['S2', 'ซ่อม & อะไหล่'], ['S3', 'ส่งมอบ']] : [['S1', 'Reception'], ['S2', 'Repair & parts'], ['S3', 'Delivery']]).map(([k, v], i) => (
-                <div key={k} className="bg-[#0a1228]/80 px-4 py-3 backdrop-blur">
-                  <p className={clsx('font-display text-xs font-bold', i === 2 ? 'text-brand-2' : 'text-white/45')}>{k}</p>
+              {(lang === 'th' ? [['01', 'รับรถ'], ['02', 'ซ่อม & อะไหล่'], ['03', 'ส่งมอบ']] : [['01', 'Reception'], ['02', 'Repair & parts'], ['03', 'Delivery']]).map(([k, v], i) => (
+                <div key={k} className="bg-[#0e0f11]/80 px-4 py-3 backdrop-blur">
+                  <p className={clsx('text-[11px] font-semibold tracking-wider', i === 2 ? 'text-[#2fe0cf]' : 'text-white/45')}>{k}</p>
                   <p className="mt-0.5 text-sm font-semibold text-white/85">{v}</p>
                 </div>
               ))}
@@ -72,7 +69,7 @@ export function LoginPage() {
             <Logo tone="dark" className="lg:hidden [&_svg]:size-9" />
             <button onClick={() => setLang(lang === 'th' ? 'en' : 'th')} className="ml-auto flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-ink-2 hover:bg-surface-2"><Globe2 className="size-4" />{lang === 'th' ? 'English' : 'ภาษาไทย'}</button>
           </div>
-          <h2 className="font-display text-[30px] font-bold uppercase text-ink">{t('signIn')}</h2>
+          <h2 className="text-[28px] font-semibold tracking-tight text-ink">{t('signIn')}</h2>
 
           <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-line/70 bg-surface-2 p-1 px-2" role="tablist">
             {(['dealer', 'regional'] as const).map((m) => (

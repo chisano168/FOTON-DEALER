@@ -21,10 +21,11 @@
   --color-brand-deep: var(--brand-deep);
   --color-brand-ink: var(--brand-ink);
   --color-gold: var(--gold);
-  --color-navy: #0a1228;
-  --color-midnight: #0a1228;
-  --color-midnight-2: #13204a;
-  --color-carbon: #0a1228;
+  --color-navy: #0e0f11;
+  --color-midnight: #0e0f11;
+  --color-midnight-2: #1b1d20;
+  --color-carbon: #0e0f11;
+  --color-silver: var(--silver);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-serious: var(--serious);
@@ -32,8 +33,8 @@
   --radius-xl: 0.5rem;
   --radius-2xl: 0.75rem;
   --radius-3xl: 1rem;
-  --shadow-card: 0 1px 2px rgb(10 18 40 / 0.05), 0 10px 28px -14px rgb(10 18 40 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(10 18 40 / 0.06), 0 22px 44px -18px rgb(10 18 40 / 0.28);
+  --shadow-card: 0 1px 2px rgb(14 16 18 / 0.05), 0 10px 28px -14px rgb(14 16 18 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(14 16 18 / 0.06), 0 22px 44px -18px rgb(14 16 18 / 0.28);
   --shadow-glow: 0 8px 24px -8px color-mix(in oklab, var(--brand) 60%, transparent);
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.2s ease-out both;
@@ -48,17 +49,18 @@
 
 :root {
   color-scheme: light;
-  --ink: #0b1228;
-  --ink-2: #546079;
-  --ink-3: #8a93a8;
-  --page: #f2f4f8;
+  --ink: #0e1012;
+  --ink-2: #565b61;
+  --ink-3: #8b9096;
+  --page: #f3f4f5;
   --surface: #ffffff;
-  --surface-2: #f5f7fb;
-  --line: #e2e6ef;
-  --brand: #2456e8;
-  --brand-2: #4aa3ff;
-  --brand-deep: #173fb8;
+  --surface-2: #f6f7f8;
+  --line: #e2e4e7;
+  --brand: #00857f;
+  --brand-2: #00b8a9;
+  --brand-deep: #006b66;
   --brand-ink: #ffffff;
+  --silver: #c6cbd0;
   --gold: #b8924a;
   --ok: #0a8a1f;
   --warn: #b77900;
@@ -73,24 +75,25 @@
 }
 .dark {
   color-scheme: dark;
-  --ink: #eef2fa;
-  --ink-2: #a2acc2;
-  --ink-3: #6c7791;
-  --page: #060b18;
-  --surface: #0d1427;
-  --surface-2: #131c34;
-  --line: #1f2945;
-  --brand: #4d7fff;
-  --brand-2: #5cb2ff;
-  --brand-deep: #3466f0;
-  --brand-ink: #ffffff;
+  --ink: #eef0f2;
+  --ink-2: #a3a8ae;
+  --ink-3: #6d7278;
+  --page: #08090a;
+  --surface: #111315;
+  --surface-2: #17191c;
+  --line: #25282c;
+  --brand: #00c4b4;
+  --brand-2: #2fe0cf;
+  --brand-deep: #00a19b;
+  --brand-ink: #03201e;
+  --silver: #c6cbd0;
   --gold: #d6b26a;
   --ok: #3cc456;
   --warn: #fbb315;
   --serious: #f18a59;
   --crit: #ef5f60;
-  --chart-grid: #2a3240;
-  --chart-axis: #475063;
+  --chart-grid: #2a2d31;
+  --chart-axis: #4a4f55;
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
@@ -98,54 +101,36 @@
 }
 
 /* ───── Premium surfaces ───── */
-/* Deep-navy carbon weave with a blue glow */
+/* Black carbon with a silver sheen and a faint teal glow */
 @utility bg-premium {
   background:
-    radial-gradient(110% 75% at 100% 0%, rgb(36 86 232 / 0.32) 0%, transparent 55%),
-    radial-gradient(70% 60% at 0% 100%, rgb(74 163 255 / 0.10) 0%, transparent 60%),
-    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.022) 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 4px),
-    linear-gradient(160deg, #102049 0%, #0a1228 55%, #060b1a 100%);
+    radial-gradient(90% 70% at 100% 0%, rgb(0 196 180 / 0.13) 0%, transparent 55%),
+    radial-gradient(70% 55% at 0% 0%, rgb(255 255 255 / 0.06) 0%, transparent 60%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.25) 0 2px, transparent 2px 4px),
+    linear-gradient(165deg, #1b1d20 0%, #0e0f11 55%, #070808 100%);
   color: #fff;
 }
-/* Brand/white kerb stripe */
-@utility kerb {
-  background: repeating-linear-gradient(-45deg, var(--brand) 0 7px, #ffffff 7px 14px);
+/* Brushed-silver text and hairlines */
+@utility text-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #d5d9dd 45%, #9aa1a8 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-/* Racing chamfer: top-right and bottom-left corners cut */
-@utility clip-cut {
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+@utility silver-line {
+  background: linear-gradient(90deg, transparent, rgb(214 219 224 / 0.55), transparent);
 }
-@utility clip-cut-sm {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+/* Selected segment: a solid plate behind the text */
+@utility skew-plate {
+  background: var(--plate, #0e0f11);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
 }
-/* Wide italic display face for headings and timing numerals */
+/* Upright technical display face for numbers */
 @utility font-display {
   font-family: var(--font-display);
-  font-stretch: 118%;
-  font-style: italic;
+  font-stretch: 104%;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.005em;
-}
-/* Parallelogram active state: a skewed plate behind upright text */
-@utility skew-plate {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    transform: skewX(-14deg);
-    border-radius: 3px;
-    background: var(--plate, #0a1228);
-    box-shadow: var(--plate-shadow, none);
-  }
-}
-/* Faint checkered motif */
-@utility bg-checker {
-  background-image: conic-gradient(rgb(255 255 255 / 0.06) 25%, transparent 0 50%, rgb(255 255 255 / 0.06) 0 75%, transparent 0);
-  background-size: 22px 22px;
+  letter-spacing: -0.01em;
 }
 @utility bg-brand-grad {
   background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
@@ -171,7 +156,7 @@ body {
   color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01';
 }
 h1, h2, h3 { letter-spacing: -0.01em; }
-.dark .skew-plate { --plate: var(--brand); }
+.dark .skew-plate { --plate: #2a2e33; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* Large-text mode for low-literacy / older users */

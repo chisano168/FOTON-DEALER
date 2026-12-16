@@ -4,7 +4,7 @@ export type Lang = 'th' | 'en';
 
 /** [Thai, English] — Thai is the default language. */
 const D = {
-  appName: ['SENTINEL', 'SENTINEL'],
+  appName: ['APEX', 'APEX'],
   appTagline: ['ระบบบริหารงานบริการหลังการขายระดับภูมิภาค', 'Regional Aftersales Intelligence & Workshop Management'],
   // auth
   signIn: ['เข้าสู่ระบบ', 'Sign in'],
@@ -178,7 +178,7 @@ const D = {
   openAlerts: ['การแจ้งเตือนที่เปิดอยู่', 'Open alerts'],
   recommendedAction: ['ข้อแนะนำ', 'Recommended action'],
   evidence: ['ข้อมูลอ้างอิง', 'Evidence'],
-  generateDailyReport: ['สร้างรายงานประจำวัน', 'GENERATE DAILY REPORT'],
+  generateDailyReport: ['สร้างรายงานประจำวัน', 'Generate daily report'],
   reportHistory: ['ประวัติรายงาน', 'Report history'],
   format: ['รูปแบบไฟล์', 'Format'],
   reportType: ['ประเภทรายงาน', 'Report type'],

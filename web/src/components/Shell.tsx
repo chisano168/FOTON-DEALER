@@ -80,7 +80,7 @@ function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed
     <nav className="scroll-thin flex-1 overflow-y-auto px-3 pb-6" aria-label="main">
       {can('job.create') && (
         <NavLink to="/jobs/new" onClick={onNavigate} title={t('navNewJob')}
-          className={clsx('clip-cut-sm mb-4 mt-1 flex items-center justify-center gap-2 bg-brand-grad font-display font-bold uppercase text-white transition hover:brightness-110', collapsed ? 'size-11 mx-auto' : 'h-11 px-4 text-[13px] tracking-wide')}>
+          className={clsx('mb-4 mt-1 flex items-center justify-center gap-2 rounded-xl bg-brand-grad font-semibold text-brand-ink transition hover:brightness-110', collapsed ? 'size-11 mx-auto' : 'h-11 px-4 text-sm')}>
           <Plus className="size-[18px]" />{!collapsed && t('navNewJob')}
         </NavLink>
       )}
@@ -103,7 +103,7 @@ function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed
                     collapsed ? 'mx-auto size-11 justify-center' : 'px-3 py-2',
                     a ? 'bg-gradient-to-r from-white/[0.10] to-white/[0.02] text-white' : 'text-white/60 hover:bg-white/[0.05] hover:text-white')}>
                   {({ isActive: a }) => (<>
-                    {a && <span className="absolute left-1 top-1/2 h-5 w-[4px] -translate-y-1/2 -skew-x-[14deg] rounded-[1px] bg-brand shadow-[0_0_12px_var(--brand)]" />}
+                    {a && <span className="absolute left-1 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-2" />}
                     <span className={clsx('transition-colors', a ? 'text-brand-2' : '')}>{it.icon}</span>
                     {!collapsed && <span className="flex-1 truncate">{label(it)}</span>}
                     {count > 0 && (collapsed
@@ -331,7 +331,7 @@ export function Shell() {
 
   const brandBlock = (rail: boolean) => (
     <div className={clsx('flex items-center gap-3 pb-5 pt-5', rail ? 'justify-center px-2' : 'px-5')}>
-      {rail ? <LogoMark className="size-10 text-white" /> : (
+      {rail ? <LogoMark className="size-9" /> : (
         <div className="min-w-0">
           <Logo />
           {subtitle && <p className="mt-2.5 truncate border-l-2 border-[var(--dealer,var(--brand))] pl-2 text-[11px] font-medium text-white/55">{subtitle}</p>}
@@ -343,7 +343,6 @@ export function Shell() {
   return (
     <div className="flex h-full">
       <aside className={clsx('relative hidden shrink-0 flex-col bg-premium transition-[width] duration-300 lg:flex no-print', collapsed ? 'w-[76px]' : 'w-[252px]')}>
-        <div aria-hidden className="kerb h-[3px] w-full opacity-90" />
         {brandBlock(collapsed)}
         <Sidebar collapsed={collapsed} />
         <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'expand menu' : 'collapse menu'}
@@ -353,10 +352,9 @@ export function Shell() {
       </aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-[#060b1a]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
+          <div className="absolute inset-0 bg-[#070808]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
           <aside className="relative flex h-full w-[280px] flex-col bg-premium animate-slide-in">
-            <div aria-hidden className="kerb h-[3px] w-full opacity-90" />
-            <button onClick={() => setMobile(false)} className="absolute right-3 top-5 rounded-lg p-1.5 text-white/70 hover:bg-white/10" aria-label="close"><X className="size-5" /></button>
+                <button onClick={() => setMobile(false)} className="absolute right-3 top-5 rounded-lg p-1.5 text-white/70 hover:bg-white/10" aria-label="close"><X className="size-5" /></button>
             {brandBlock(false)}<Sidebar onNavigate={() => setMobile(false)} />
           </aside>
         </div>
