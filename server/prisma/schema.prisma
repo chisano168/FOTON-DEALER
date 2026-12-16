@@ -1,0 +1,1138 @@
+// FOTON SERVICE COMMAND — relational schema (PostgreSQL)
+// Every dealer-owned table carries "dealerId" and is protected by
+// PostgreSQL Row-Level Security (see migrations/*_rls/migration.sql).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  REGIONAL_SERVICE_MANAGER
+  REGIONAL_VIEWER
+  DEALER_PRINCIPAL
+  DEALER_SERVICE_MANAGER
+  SERVICE_ADVISOR
+  WORKSHOP_SUPERVISOR
+  TECHNICIAN
+  PARTS_OFFICER
+  WARRANTY_OFFICER
+}
+
+enum DealerStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum CustomerType {
+  INDIVIDUAL
+  FLEET
+  CORPORATE
+  GOVERNMENT
+}
+
+enum Powertrain {
+  ICE
+  EV
+  HYBRID
+  UNKNOWN
+}
+
+enum ModelSourceType {
+  OFFICIAL
+  REGIONAL_APPROVED
+  CUSTOM
+}
+
+enum CatalogStatus {
+  ACTIVE
+  INACTIVE
+  PENDING_REVIEW
+}
+
+enum CustomModelStatus {
+  PENDING_MODEL_REVIEW
+  INFO_REQUESTED
+  APPROVED
+  MAPPED
+  REJECTED
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+enum JobStatus {
+  DRAFT
+  VEHICLE_RECEIVED
+  WAITING_DIAGNOSIS
+  UNDER_DIAGNOSIS
+  WAITING_CUSTOMER_APPROVAL
+  WAITING_PARTS
+  PARTS_RECEIVED
+  UNDER_REPAIR
+  REPAIR_COMPLETED
+  QUALITY_CONTROL
+  ROAD_TEST
+  WAITING_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum RepairTaskType {
+  PART_REPLACEMENT
+  MECHANICAL_REPAIR
+  ELECTRICAL_REPAIR
+  ADJUSTMENT
+  SOFTWARE_UPDATE
+  PROGRAMMING
+  CALIBRATION
+  INSPECTION
+  OTHER
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum EscalationStatus {
+  NONE
+  DEALER_ESCALATED
+  REGIONAL_ESCALATED
+  MANAGEMENT
+}
+
+enum PartsOrderStatus {
+  DRAFT
+  SUBMITTED
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  PARTIALLY_RECEIVED
+  FULLY_RECEIVED
+  BACKORDERED
+  DELAYED
+  CANCELLED
+}
+
+enum WarrantyStatus {
+  DRAFT
+  SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+  INFO_REQUIRED
+  CLOSED
+}
+
+enum FactorySupportStatus {
+  NOT_REQUIRED
+  REQUESTED
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum FollowUpStatus {
+  PENDING
+  DONE
+  NO_ANSWER
+  CANCELLED
+}
+
+enum RepeatStatus {
+  CANDIDATE
+  CONFIRMED
+  DISMISSED
+}
+
+enum AlertPriority {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertResolution {
+  OPEN
+  RESOLVED
+  CLOSED
+}
+
+enum ActionStatus {
+  OPEN
+  ACKNOWLEDGED
+  IN_PROGRESS
+  WAITING
+  COMPLETED
+  CANCELLED
+}
+
+enum ReportStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+enum ReportFormat {
+  PDF
+  XLSX
+  CSV
+}
+
+// ───────────────────────── Identity & tenancy ─────────────────────────
+
+model Dealer {
+  id               String       @id @default(uuid())
+  code             String       @unique
+  name             String
+  nameEn           String?
+  pinHash          String
+  pinFailedCount   Int          @default(0)
+  pinLockedUntil   DateTime?
+  themeColor       String       @default("#1d5fd1")
+  logoPath         String?
+  address          String?
+  province         String?
+  phone            String?
+  email            String?
+  status           DealerStatus @default(ACTIVE)
+  regionalManagerId String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  regionalManager  User?           @relation("DealerRegionalManager", fields: [regionalManagerId], references: [id])
+  serviceCenters   ServiceCenter[]
+  users            User[]          @relation("DealerStaff")
+  assignments      RegionalAssignment[]
+
+  @@map("dealers")
+}
+
+model ServiceCenter {
+  id             String   @id @default(uuid())
+  dealerId       String
+  code           String
+  name           String
+  address        String?
+  phone          String?
+  contactName    String?
+  operatingHours String?
+  bayCapacity    Int?
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  dealer Dealer @relation(fields: [dealerId], references: [id])
+
+  @@unique([dealerId, code])
+  @@index([dealerId])
+  @@map("service_centers")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  username       String    @unique
+  passwordHash   String
+  fullName       String
+  email          String?
+  phone          String?
+  role           Role
+  dealerId       String?
+  serviceCenterId String?
+  active         Boolean   @default(true)
+  language       String    @default("en")
+  theme          String    @default("light")
+  skills         String[]  @default([])
+  dailyCapacityHours Float?
+  failedLogins   Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  mustChangePassword Boolean @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  dealer            Dealer?              @relation("DealerStaff", fields: [dealerId], references: [id])
+  managedDealers    Dealer[]             @relation("DealerRegionalManager")
+  assignments       RegionalAssignment[]
+  sessions          Session[]
+
+  @@index([dealerId])
+  @@map("users")
+}
+
+/// Which dealers a Regional Service Manager / Viewer may see.
+model RegionalAssignment {
+  id        String   @id @default(uuid())
+  userId    String
+  dealerId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dealer Dealer @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dealerId])
+  @@map("regional_assignments")
+}
+
+/// Configurable permission matrix (role → permission key).
+model RolePermission {
+  role       Role
+  permission String
+
+  @@id([role, permission])
+  @@map("role_permissions")
+}
+
+model Session {
+  id           String    @id @default(uuid())
+  tokenHash    String    @unique
+  csrfToken    String
+  userId       String
+  activeDealerId String?
+  createdAt    DateTime  @default(now())
+  lastSeenAt   DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  ip           String?
+  userAgent    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model LoginAttempt {
+  id        BigInt   @id @default(autoincrement())
+  key       String
+  ip        String?
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@map("login_attempts")
+}
+
+// ───────────────────────── Master data ─────────────────────────
+
+model Customer {
+  id               String       @id @default(uuid())
+  dealerId         String
+  code             String
+  name             String
+  type             CustomerType @default(INDIVIDUAL)
+  taxId            String?
+  contactPerson    String?
+  fleetManager     String?
+  phone            String?
+  email            String?
+  address          String?
+  fleetSize        Int?
+  importance       String       @default("STANDARD")
+  preferredContact String?
+  notes            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  deletedAt        DateTime?
+
+  vehicles Vehicle[]
+  jobs     ServiceJob[]
+
+  @@unique([dealerId, code])
+  @@index([dealerId, name])
+  @@index([phone])
+  @@index([taxId])
+  @@map("customers")
+}
+
+model InternalCategory {
+  code      String  @id
+  nameTh    String
+  nameEn    String
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  models OfficialVehicleModel[]
+
+  @@map("internal_vehicle_categories")
+}
+
+/// OFFICIAL_VEHICLE_MODEL_MASTER — standardized model reference.
+/// sourceType OFFICIAL = retrieved from https://www.cpfoton.co.th/models
+/// sourceType REGIONAL_APPROVED = promoted from a reviewed custom model.
+model OfficialVehicleModel {
+  id               String          @id @default(uuid())
+  sourceKey        String          @unique // slug / stable key from the source
+  officialName     String
+  normalizedName   String
+  sourceType       ModelSourceType @default(OFFICIAL)
+  productCategory  String?
+  vehicleType      String?
+  engineType       String?
+  fuelType         String?
+  powertrain       Powertrain      @default(UNKNOWN)
+  specs            Json?
+  productUrl       String?
+  imageUrl         String?
+  brochureUrl      String?
+  sourceWebsite    String?
+  lastVerifiedAt   DateTime?
+  status           CatalogStatus   @default(ACTIVE)
+  catalogVersion   Int             @default(1)
+  internalCategoryCode String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  internalCategory InternalCategory? @relation(fields: [internalCategoryCode], references: [code])
+  aliases          ModelAlias[]
+
+  @@index([normalizedName])
+  @@map("official_vehicle_model_master")
+}
+
+/// Approved spelling variants mapped to one standardized model.
+model ModelAlias {
+  id         String   @id @default(uuid())
+  alias      String   @unique // normalized form
+  original   String
+  modelId    String
+  createdById String?
+  createdAt  DateTime @default(now())
+
+  model OfficialVehicleModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@map("model_aliases")
+}
+
+model CatalogSyncRun {
+  id          String    @id @default(uuid())
+  trigger     String // MANUAL | SCHEDULED | IMPORT
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  status      String // RUNNING | PREVIEW_READY | APPLIED | FAILED | DISCARDED
+  sourceUrl   String
+  pagesFetched Int      @default(0)
+  diff        Json?
+  error       String?
+  startedById String?
+  appliedById String?
+  appliedAt   DateTime?
+
+  @@map("catalog_sync_runs")
+}
+
+/// Dealer-submitted "OTHER / MODEL NOT LISTED" entries. Never auto-merged.
+model CustomModelRequest {
+  id            String            @id @default(uuid())
+  dealerId      String
+  submittedName String
+  vehicleType   String?
+  fuelType      String?
+  engineType    String?
+  description   String?
+  reason        String?
+  status        CustomModelStatus @default(PENDING_MODEL_REVIEW)
+  mappedModelId String?
+  reviewNote    String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  submittedById String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([dealerId, status])
+  @@map("custom_model_requests")
+}
+
+model Vehicle {
+  id                String          @id @default(uuid())
+  dealerId          String
+  vin               String
+  registration      String?
+  modelId           String?
+  modelSourceType   ModelSourceType @default(OFFICIAL)
+  modelNameSnapshot String
+  customModelRequestId String?
+  modelCatalogVersion Int?
+  modelVerificationStatus String   @default("VERIFIED") // VERIFIED | UNVERIFIED
+  vehicleType       String?
+  engineNumber      String?
+  motorNumber       String?
+  batteryInfo       String?
+  fleetNumber       String?
+  color             String?
+  fuelType          String?
+  powertrain        Powertrain      @default(UNKNOWN)
+  customerId        String?
+  warrantyStart     DateTime?
+  warrantyEnd       DateTime?
+  odometer          Int?
+  lastServiceDate   DateTime?
+  status            String          @default("ACTIVE")
+  location          String?
+  attributes        Json?
+  notes             String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  deletedAt         DateTime?
+
+  customer Customer?    @relation(fields: [customerId], references: [id])
+  jobs     ServiceJob[]
+
+  @@unique([dealerId, vin])
+  @@index([vin])
+  @@index([registration])
+  @@index([modelId])
+  @@map("vehicles")
+}
+
+// ───────────────────────── Workshop operations ─────────────────────────
+
+model JobCounter {
+  dealerId String
+  day      String // YYMMDD (Asia/Bangkok)
+  seq      Int    @default(0)
+
+  @@id([dealerId, day])
+  @@map("job_counters")
+}
+
+model ServiceJob {
+  id                 String     @id @default(uuid())
+  dealerId           String
+  serviceCenterId    String?
+  jobNo              String     @unique
+  vehicleId          String
+  customerId         String?
+  advisorId          String?
+  /// Original reception timestamp — the workshop aging clock. Never changes.
+  receivedAt         DateTime
+  priority           Priority   @default(NORMAL)
+  vehicleDown        Boolean    @default(false)
+  drivableStatus     String?
+  complaint          String
+  complaintCategory  String?
+  frequency          String?
+  operatingConditions String?
+  warningLights      String?
+  customerRequest    String?
+  odometer           Int?
+  expectedDeliveryAt DateTime?
+  status             JobStatus  @default(VEHICLE_RECEIVED)
+  statusChangedAt    DateTime   @default(now())
+  lastProgressAt     DateTime   @default(now())
+  repairCompletedAt  DateTime?
+  deliveredAt        DateTime?
+  closedAt           DateTime?
+  closeReason        String?
+  factorySupportStatus FactorySupportStatus @default(NOT_REQUIRED)
+  factorySupportRef  String?
+  modelIdSnapshot    String?
+  modelNameSnapshot  String?
+  modelSourceSnapshot ModelSourceType?
+  createdById        String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  vehicle    Vehicle   @relation(fields: [vehicleId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  inspection ReceptionInspection?
+  statusHistory JobStatusHistory[]
+  diagnoses  Diagnosis[]
+  tasks      RepairTask[]
+  delays     JobDelay[]
+  ros        FotonRo[]
+  pos        DealerPurchaseOrder[]
+  warranty   WarrantyClaim[]
+  qc         QualityCheck[]
+  roadTests  RoadTest[]
+  delivery   VehicleDelivery?
+  followUps  FollowUp[]
+  transfers  JobTransfer[]
+
+  @@index([dealerId, status])
+  @@index([dealerId, receivedAt])
+  @@index([receivedAt])
+  @@index([deliveredAt])
+  @@index([status, closedAt])
+  @@index([vehicleId])
+  @@map("service_jobs")
+}
+
+model JobTransfer {
+  id             String   @id @default(uuid())
+  dealerId       String
+  jobId          String
+  fromCenterId   String?
+  toCenterId     String
+  reason         String?
+  transferredAt  DateTime @default(now())
+  transferredById String?
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, jobId])
+  @@map("job_transfers")
+}
+
+model ReceptionInspection {
+  id                String   @id @default(uuid())
+  dealerId          String
+  jobId             String   @unique
+  exteriorCondition String?
+  existingDamage    String?
+  fuelLevel         String?
+  socPercent        Int?
+  odometer          Int?
+  accessories       Json?
+  notes             String?
+  customerSignature String?  // data URL (PNG) captured on reception
+  createdAt         DateTime @default(now())
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@map("reception_inspections")
+}
+
+model JobStatusHistory {
+  id          String     @id @default(uuid())
+  dealerId    String
+  jobId       String
+  fromStatus  JobStatus?
+  toStatus    JobStatus
+  changedAt   DateTime   @default(now())
+  changedById String?
+  remarks     String?
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, changedAt])
+  @@index([jobId, changedAt])
+  @@map("job_status_history")
+}
+
+model Diagnosis {
+  id                   String   @id @default(uuid())
+  dealerId             String
+  jobId                String
+  technicianId         String?
+  diagnosedAt          DateTime @default(now())
+  dtc                  String?
+  procedure            String?
+  findings             String?
+  rootCause            String?
+  measurements         String?
+  result               String?
+  failedComponent      String?
+  notes                String?
+  recommendedRepair    String?
+  factorySupportRequired Boolean @default(false)
+  createdById          String?
+  createdAt            DateTime @default(now())
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, jobId])
+  @@map("diagnoses")
+}
+
+model RepairTask {
+  id           String         @id @default(uuid())
+  dealerId     String
+  jobId        String
+  type         RepairTaskType
+  description  String
+  technicianId String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  status       TaskStatus     @default(PENDING)
+  remarks      String?
+  partsUsed    Json?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, jobId])
+  @@index([technicianId, status])
+  @@map("repair_tasks")
+}
+
+model DelayCategory {
+  code      String  @id
+  nameTh    String
+  nameEn    String
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  @@map("delay_categories")
+}
+
+model JobDelay {
+  id                   String           @id @default(uuid())
+  dealerId             String
+  jobId                String
+  categoryCode         String
+  details              String
+  responsibleName      String
+  responsibleUserId    String?
+  startedAt            DateTime
+  nextAction           String
+  nextActionDueAt      DateTime?
+  expectedResolutionAt DateTime?
+  customerImpact       String?
+  escalation           EscalationStatus @default(NONE)
+  resolvedAt           DateTime?
+  resolutionNote       String?
+  createdById          String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, jobId])
+  @@index([categoryCode, resolvedAt])
+  @@map("job_delays")
+}
+
+// ───────────────────────── Parts & FOTON RO ─────────────────────────
+
+/// FOTON RO reference — an EXTERNAL number issued by the FOTON ordering
+/// system. This application only records it; it never generates one.
+model FotonRo {
+  id                String           @id @default(uuid())
+  dealerId          String
+  jobId             String
+  vehicleId         String
+  roNumber          String
+  submittedAt       DateTime
+  confirmedAt       DateTime?
+  shippedAt         DateTime?
+  expectedArrivalAt DateTime?
+  status            PartsOrderStatus @default(SUBMITTED)
+  statusUpdatedAt   DateTime         @default(now())
+  remarks           String?
+  createdById       String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  job   ServiceJob       @relation(fields: [jobId], references: [id])
+  lines PartsOrderLine[]
+  pos   DealerPurchaseOrder[]
+
+  @@index([dealerId, roNumber])
+  @@index([roNumber])
+  @@index([dealerId, status])
+  @@map("foton_ro_references")
+}
+
+model PartsOrderLine {
+  id          String   @id @default(uuid())
+  dealerId    String
+  roId        String
+  partNumber  String
+  description String?
+  qtyOrdered  Int
+  remarks     String?
+  incorrectPart Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ro         FotonRo         @relation(fields: [roId], references: [id], onDelete: Cascade)
+  deliveries PartsDelivery[]
+
+  @@index([dealerId, partNumber])
+  @@index([partNumber])
+  @@map("parts_order_lines")
+}
+
+model PartsDelivery {
+  id          String   @id @default(uuid())
+  dealerId    String
+  lineId      String
+  receivedAt  DateTime
+  qty         Int
+  notes       String?
+  receivedById String?
+  createdAt   DateTime @default(now())
+
+  line PartsOrderLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+
+  @@index([dealerId, receivedAt])
+  @@map("parts_deliveries")
+}
+
+model DealerPurchaseOrder {
+  id                String           @id @default(uuid())
+  dealerId          String
+  poNumber          String
+  poDate            DateTime
+  supplier          String
+  supplierContact   String?
+  roId              String?
+  jobId             String?
+  partNumber        String
+  quantity          Int
+  expectedArrivalAt DateTime?
+  actualArrivalAt   DateTime?
+  cost              Decimal?         @db.Decimal(14, 2)
+  status            PartsOrderStatus @default(SUBMITTED)
+  remarks           String?
+  createdById       String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  ro  FotonRo?    @relation(fields: [roId], references: [id])
+  job ServiceJob? @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, poNumber])
+  @@index([poNumber])
+  @@map("dealer_purchase_orders")
+}
+
+// ───────────────────────── Warranty ─────────────────────────
+
+model WarrantyClaim {
+  id                 String         @id @default(uuid())
+  dealerId           String
+  claimNo            String
+  jobId              String
+  vehicleId          String
+  claimDate          DateTime
+  failureDate        DateTime?
+  odometer           Int?
+  partNumber         String?
+  failedComponent    String?
+  failureDescription String
+  rootCause          String?
+  repairDetails      String?
+  submittedAt        DateTime?
+  status             WarrantyStatus @default(DRAFT)
+  statusUpdatedAt    DateTime       @default(now())
+  approvedAt         DateTime?
+  rejectionReason    String?
+  amount             Decimal?       @db.Decimal(14, 2)
+  createdById        String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@unique([dealerId, claimNo])
+  @@index([dealerId, status])
+  @@map("warranty_claims")
+}
+
+// ───────────────────────── QC, road test, delivery ─────────────────────────
+
+model QcChecklistTemplate {
+  id        String   @id @default(uuid())
+  name      String
+  modelId   String?  // null = default template
+  items     Json     // [{ key, labelTh, labelEn, mandatory }]
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("qc_checklist_templates")
+}
+
+model QualityCheck {
+  id             String   @id @default(uuid())
+  dealerId       String
+  jobId          String
+  templateId     String?
+  results        Json     // [{ key, label, mandatory, passed, note }]
+  passed         Boolean
+  inspectorId    String?
+  completedAt    DateTime @default(now())
+  overrideReason String?
+  overrideById   String?
+  createdAt      DateTime @default(now())
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, jobId])
+  @@map("quality_checks")
+}
+
+model RoadTest {
+  id         String   @id @default(uuid())
+  dealerId   String
+  jobId      String
+  required   Boolean  @default(true)
+  testedAt   DateTime?
+  driverName String?
+  distanceKm Float?
+  result     String?  // PASS | FAIL | NOT_REQUIRED
+  findings   String?
+  createdById String?
+  createdAt  DateTime @default(now())
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@index([dealerId, jobId])
+  @@map("road_tests")
+}
+
+model VehicleDelivery {
+  id                String   @id @default(uuid())
+  dealerId          String
+  jobId             String   @unique
+  deliveredAt       DateTime
+  odometer          Int?
+  customerRep       String
+  checklist         Json?
+  repairSummary     String
+  customerConfirmed Boolean  @default(false)
+  signature         String?
+  remarks           String?
+  qcOverride        Boolean  @default(false)
+  qcOverrideReason  String?
+  createdById       String?
+  createdAt         DateTime @default(now())
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@map("vehicle_deliveries")
+}
+
+model FollowUp {
+  id                 String         @id @default(uuid())
+  dealerId           String
+  jobId              String
+  dayOffset          Int
+  scheduledDate      DateTime       @db.Date
+  assignedToId       String?
+  status             FollowUpStatus @default(PENDING)
+  attempts           Int            @default(0)
+  contactedAt        DateTime?
+  contactResult      String?
+  satisfaction       Int?
+  problemResolved    Boolean?
+  complaintExists    Boolean?
+  furtherAction      String?
+  nextFollowUpDate   DateTime?      @db.Date
+  escalationCandidate Boolean       @default(false)
+  completedById      String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  job ServiceJob @relation(fields: [jobId], references: [id])
+
+  @@unique([jobId, dayOffset])
+  @@index([dealerId, scheduledDate, status])
+  @@map("customer_follow_ups")
+}
+
+model RepeatRepairCandidate {
+  id            String       @id @default(uuid())
+  dealerId      String
+  jobId         String
+  previousJobId String
+  reasons       Json
+  score         Float
+  status        RepeatStatus @default(CANDIDATE)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?
+  createdAt     DateTime     @default(now())
+
+  @@unique([jobId, previousJobId])
+  @@index([dealerId, status])
+  @@map("repeat_repair_candidates")
+}
+
+// ───────────────────────── Alerts & management ─────────────────────────
+
+model Alert {
+  id                String          @id @default(uuid())
+  dealerId          String
+  type              String
+  dedupeKey         String          @unique
+  priority          AlertPriority
+  level             Int             @default(0)
+  jobId             String?
+  vehicleId         String?
+  title             String
+  description       String
+  evidence          Json?
+  recommendedAction String
+  assignedToId      String?
+  triggeredAt       DateTime        @default(now())
+  lastEvaluatedAt   DateTime        @default(now())
+  acknowledgedAt    DateTime?
+  acknowledgedById  String?
+  resolution        AlertResolution @default(OPEN)
+  resolvedAt        DateTime?
+  resolvedById      String?
+  resolutionNote    String?
+
+  @@index([dealerId, resolution])
+  @@index([type, resolution])
+  @@map("alerts")
+}
+
+model ManagementAction {
+  id           String       @id @default(uuid())
+  dealerId     String
+  title        String
+  description  String?
+  jobId        String?
+  alertId      String?
+  responsible  String
+  responsibleUserId String?
+  priority     Priority     @default(NORMAL)
+  dueAt        DateTime
+  status       ActionStatus @default(OPEN)
+  escalated    Boolean      @default(false)
+  createdById  String
+  closedAt     DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  comments ManagementActionComment[]
+
+  @@index([dealerId, status])
+  @@map("management_actions")
+}
+
+model ManagementActionComment {
+  id        String   @id @default(uuid())
+  dealerId  String
+  actionId  String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  action ManagementAction @relation(fields: [actionId], references: [id], onDelete: Cascade)
+
+  @@index([actionId])
+  @@map("management_action_comments")
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  dealerId  String?
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+// ───────────────────────── Reporting & system ─────────────────────────
+
+model Report {
+  id            String       @id @default(uuid())
+  type          String // DAILY | WEEKLY | MONTHLY | DEALER_PERFORMANCE | AGING | ...
+  periodStart   String // YYYY-MM-DD (Asia/Bangkok)
+  periodEnd     String
+  dealerIds     String[]
+  language      String       @default("en")
+  format        ReportFormat
+  status        ReportStatus @default(PENDING)
+  filePath      String?
+  fileSize      Int?
+  error         String?
+  generatedById String
+  generatedAt   DateTime     @default(now())
+
+  @@index([generatedById, generatedAt])
+  @@map("reports")
+}
+
+model DashboardLayout {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  isDefault Boolean  @default(false)
+  widgets   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("dashboard_layouts")
+}
+
+model Attachment {
+  id           String    @id @default(uuid())
+  dealerId     String
+  entityType   String
+  entityId     String
+  jobId        String?
+  fileName     String
+  mimeType     String
+  size         Int
+  storagePath  String
+  uploadedById String?
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  @@index([dealerId, entityType, entityId])
+  @@map("attachments")
+}
+
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  at        DateTime @default(now())
+  actorId   String?
+  actorName String?
+  actorRole String?
+  dealerId  String?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+
+  @@index([dealerId, at])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedById String?
+
+  @@map("system_settings")
+}
+
+model BackupRecord {
+  id         String    @id @default(uuid())
+  kind       String // DATABASE | FILES
+  trigger    String // SCHEDULED | MANUAL
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  status     String // RUNNING | SUCCESS | FAILED
+  filePath   String?
+  size       BigInt?
+  checksum   String?
+  verifiedAt DateTime?
+  verifyResult String?
+  error      String?
+  startedById String?
+
+  @@map("backup_records")
+}
