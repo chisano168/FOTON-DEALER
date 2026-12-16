@@ -1,11 +1,11 @@
 {
-  "name": "PITWALL · Aftersales Command",
-  "short_name": "PITWALL",
+  "name": "SENTINEL · Aftersales Command",
+  "short_name": "SENTINEL",
   "description": "Aftersales command for the FOTON dealer network",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c0d11",
-  "theme_color": "#0c0d11",
+  "background_color": "#0a1228",
+  "theme_color": "#0a1228",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

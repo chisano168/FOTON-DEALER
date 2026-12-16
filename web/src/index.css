@@ -21,10 +21,10 @@
   --color-brand-deep: var(--brand-deep);
   --color-brand-ink: var(--brand-ink);
   --color-gold: var(--gold);
-  --color-navy: #0c0d11;
-  --color-midnight: #0c0d11;
-  --color-midnight-2: #1a1b21;
-  --color-carbon: #0c0d11;
+  --color-navy: #0a1228;
+  --color-midnight: #0a1228;
+  --color-midnight-2: #13204a;
+  --color-carbon: #0a1228;
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-serious: var(--serious);
@@ -32,8 +32,8 @@
   --radius-xl: 0.5rem;
   --radius-2xl: 0.75rem;
   --radius-3xl: 1rem;
-  --shadow-card: 0 1px 2px rgb(12 13 17 / 0.05), 0 10px 28px -14px rgb(12 13 17 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(12 13 17 / 0.06), 0 22px 44px -18px rgb(12 13 17 / 0.28);
+  --shadow-card: 0 1px 2px rgb(10 18 40 / 0.05), 0 10px 28px -14px rgb(10 18 40 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(10 18 40 / 0.06), 0 22px 44px -18px rgb(10 18 40 / 0.28);
   --shadow-glow: 0 8px 24px -8px color-mix(in oklab, var(--brand) 60%, transparent);
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.2s ease-out both;
@@ -48,16 +48,16 @@
 
 :root {
   color-scheme: light;
-  --ink: #0c0d12;
-  --ink-2: #565965;
-  --ink-3: #8b8e99;
-  --page: #f2f2f4;
+  --ink: #0b1228;
+  --ink-2: #546079;
+  --ink-3: #8a93a8;
+  --page: #f2f4f8;
   --surface: #ffffff;
-  --surface-2: #f6f6f8;
-  --line: #e4e4e9;
-  --brand: #e3132c;
-  --brand-2: #ff5a36;
-  --brand-deep: #b10e20;
+  --surface-2: #f5f7fb;
+  --line: #e2e6ef;
+  --brand: #2456e8;
+  --brand-2: #4aa3ff;
+  --brand-deep: #173fb8;
   --brand-ink: #ffffff;
   --gold: #b8924a;
   --ok: #0a8a1f;
@@ -73,16 +73,16 @@
 }
 .dark {
   color-scheme: dark;
-  --ink: #f2f2f4;
-  --ink-2: #a6a8b2;
-  --ink-3: #6f727d;
-  --page: #0a0b0e;
-  --surface: #121318;
-  --surface-2: #18191f;
-  --line: #25272f;
-  --brand: #f0283d;
-  --brand-2: #ff6a3d;
-  --brand-deep: #c8152a;
+  --ink: #eef2fa;
+  --ink-2: #a2acc2;
+  --ink-3: #6c7791;
+  --page: #060b18;
+  --surface: #0d1427;
+  --surface-2: #131c34;
+  --line: #1f2945;
+  --brand: #4d7fff;
+  --brand-2: #5cb2ff;
+  --brand-deep: #3466f0;
   --brand-ink: #ffffff;
   --gold: #d6b26a;
   --ok: #3cc456;
@@ -98,17 +98,17 @@
 }
 
 /* ───── Premium surfaces ───── */
-/* Carbon-fibre weave with a red glow */
+/* Deep-navy carbon weave with a blue glow */
 @utility bg-premium {
   background:
-    radial-gradient(110% 75% at 100% 0%, rgb(227 19 44 / 0.26) 0%, transparent 55%),
-    radial-gradient(70% 60% at 0% 100%, rgb(255 90 54 / 0.08) 0%, transparent 60%),
+    radial-gradient(110% 75% at 100% 0%, rgb(36 86 232 / 0.32) 0%, transparent 55%),
+    radial-gradient(70% 60% at 0% 100%, rgb(74 163 255 / 0.10) 0%, transparent 60%),
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.022) 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.28) 0 2px, transparent 2px 4px),
-    linear-gradient(160deg, #17181d 0%, #0c0d11 55%, #08080b 100%);
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 4px),
+    linear-gradient(160deg, #102049 0%, #0a1228 55%, #060b1a 100%);
   color: #fff;
 }
-/* Red/white kerb stripe */
+/* Brand/white kerb stripe */
 @utility kerb {
   background: repeating-linear-gradient(-45deg, var(--brand) 0 7px, #ffffff 7px 14px);
 }
@@ -138,7 +138,7 @@
     z-index: -1;
     transform: skewX(-14deg);
     border-radius: 3px;
-    background: var(--plate, #0c0d11);
+    background: var(--plate, #0a1228);
     box-shadow: var(--plate-shadow, none);
   }
 }

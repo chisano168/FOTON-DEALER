@@ -78,7 +78,7 @@ Set `COOKIE_SECURE=true` and `TRUST_PROXY=true`.
 `/etc/systemd/system/foton-service.service`:
 ```ini
 [Unit]
-Description=PITWALL Aftersales Command
+Description=SENTINEL Aftersales Command
 After=network-online.target postgresql.service
 Wants=network-online.target
 

@@ -351,7 +351,7 @@ export default function CommandCenter() {
             const good = d !== null && d !== 0 && (x.key === 'delivered' || x.key === 'newJobs' ? d > 0 : d < 0);
             return (
               <button key={x.key} disabled={!s || !x.rows} onClick={() => s && x.rows && doDrill(x.label, x.rows(s))}
-                className="group bg-[#0c0d11]/80 p-4 text-left transition enabled:hover:bg-[#17181e] sm:p-5">
+                className="group bg-[#0a1228]/80 p-4 text-left transition enabled:hover:bg-[#13204a] sm:p-5">
                 <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55"><span aria-hidden className="h-3 w-[3px] -skew-x-[14deg] bg-brand" />{heroLabel[x.key]}</p>
                 <div className="mt-2 flex items-end gap-2">
                   <span className="font-display text-[36px] font-bold leading-none text-white sm:text-[44px]">

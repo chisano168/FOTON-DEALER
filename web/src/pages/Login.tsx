@@ -52,10 +52,10 @@ export function LoginPage() {
           <Logo className="[&_svg]:size-12" />
           <div className="max-w-xl animate-fade-up">
             <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50"><span className="size-1.5 animate-live rounded-full bg-brand" />{lang === 'th' ? 'ศูนย์บัญชาการงานบริการหลังการขาย' : 'Aftersales command for the FOTON network'}</p>
-            <h1 className="font-display text-[54px] font-extrabold uppercase leading-[0.98]">{lang === 'th' ? <>บริหารศูนย์บริการ<br /><span className="text-brand-grad">แม่นยำแบบทีมแข่ง</span></> : <>Run your workshop<br /><span className="text-brand-grad">like a race team.</span></>}</h1>
+            <h1 className="font-display text-[54px] font-extrabold uppercase leading-[0.98]">{lang === 'th' ? <>ทุกคัน ทุกศูนย์<br /><span className="text-brand-grad">อยู่ในการควบคุม</span></> : <>Every vehicle.<br />Every dealer.<br /><span className="text-brand-grad">In command.</span></>}</h1>
             <div className="mt-10 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10">
               {(lang === 'th' ? [['S1', 'รับรถ'], ['S2', 'ซ่อม & อะไหล่'], ['S3', 'ส่งมอบ']] : [['S1', 'Reception'], ['S2', 'Repair & parts'], ['S3', 'Delivery']]).map(([k, v], i) => (
-                <div key={k} className="bg-[#0c0d11]/80 px-4 py-3 backdrop-blur">
+                <div key={k} className="bg-[#0a1228]/80 px-4 py-3 backdrop-blur">
                   <p className={clsx('font-display text-xs font-bold', i === 2 ? 'text-brand-2' : 'text-white/45')}>{k}</p>
                   <p className="mt-0.5 text-sm font-semibold text-white/85">{v}</p>
                 </div>

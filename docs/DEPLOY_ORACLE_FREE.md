@@ -1,6 +1,6 @@
 # Deploy on Oracle Cloud Always Free (no cost, no PC left running)
 
-This guide puts PITWALL Aftersales Command on a free cloud server, so your own computer can be switched off. Dealers open a normal HTTPS web address in their browser.
+This guide puts SENTINEL Aftersales Command on a free cloud server, so your own computer can be switched off. Dealers open a normal HTTPS web address in their browser.
 
 **Time needed:** about 45 minutes · **Skills needed:** copy and paste · **Cost:** ฿0
 
@@ -80,7 +80,7 @@ sudo bash setup.sh
 
 The installer runs for about 10 minutes and ends with:
 ```
-  PITWALL Aftersales Command is installed
+  SENTINEL Aftersales Command is installed
   Open:      https://129-150-1-2.sslip.io
   Username:  admin
   Password:  xxxxxxxxxxxxxxxx   (shown once — you must change it at first login)

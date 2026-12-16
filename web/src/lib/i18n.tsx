@@ -4,7 +4,7 @@ export type Lang = 'th' | 'en';
 
 /** [Thai, English] — Thai is the default language. */
 const D = {
-  appName: ['PITWALL', 'PITWALL'],
+  appName: ['SENTINEL', 'SENTINEL'],
   appTagline: ['ระบบบริหารงานบริการหลังการขายระดับภูมิภาค', 'Regional Aftersales Intelligence & Workshop Management'],
   // auth
   signIn: ['เข้าสู่ระบบ', 'Sign in'],

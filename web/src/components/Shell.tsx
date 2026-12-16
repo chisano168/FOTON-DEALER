@@ -353,7 +353,7 @@ export function Shell() {
       </aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-[#08080b]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
+          <div className="absolute inset-0 bg-[#060b1a]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
           <aside className="relative flex h-full w-[280px] flex-col bg-premium animate-slide-in">
             <div aria-hidden className="kerb h-[3px] w-full opacity-90" />
             <button onClick={() => setMobile(false)} className="absolute right-3 top-5 rounded-lg p-1.5 text-white/70 hover:bg-white/10" aria-label="close"><X className="size-5" /></button>

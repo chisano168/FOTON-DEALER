@@ -76,7 +76,7 @@ const toExcelDate = (v: unknown) => (v instanceof Date ? new Date(v.getTime() + 
 
 export async function renderXlsx(input: ReportInput): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'PITWALL Aftersales Command';
+  wb.creator = 'SENTINEL Aftersales Command';
   wb.created = new Date();
   for (const sh of buildSheets(input)) {
     const ws = wb.addWorksheet(sh.name.slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] });

@@ -25,7 +25,7 @@ interface AuthCtx {
 
 const Ctx = createContext<AuthCtx | null>(null);
 
-/** A dealer's theme colour is an accent (dot / stripe); the PITWALL palette itself stays fixed. */
+/** A dealer's theme colour is an accent (dot / stripe); the SENTINEL palette itself stays fixed. */
 export function applyBrand(color: string | null | undefined) {
   const root = document.documentElement.style;
   if (color && /^#[0-9a-f]{6}$/i.test(color)) root.setProperty('--dealer', color);

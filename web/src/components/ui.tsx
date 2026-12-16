@@ -10,7 +10,7 @@ import { BAND_LABEL, bandOf, type Band, type Thresholds } from '../lib/format';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'subtle';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-grad text-brand-ink shadow-glow hairline-top hover:brightness-[1.07] hover:-translate-y-px',
-  secondary: 'bg-surface text-ink border border-line shadow-[0_1px_2px_rgb(12_13_17/0.05)] hover:bg-surface-2 hover:border-ink-3/40',
+  secondary: 'bg-surface text-ink border border-line shadow-[0_1px_2px_rgb(10_18_40/0.05)] hover:bg-surface-2 hover:border-ink-3/40',
   ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
   danger: 'bg-crit text-white shadow-[0_8px_20px_-8px_var(--crit)] hover:brightness-110',
   subtle: 'bg-brand/10 text-brand hover:bg-brand/15',
@@ -223,7 +223,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-[#08080b]/60 backdrop-blur-sm animate-fade" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#060b1a]/60 backdrop-blur-sm animate-fade" onClick={onClose} />
       <div ref={ref} className={clsx('relative flex max-h-[92vh] w-full flex-col rounded-t-3xl border border-line bg-surface shadow-lift animate-fade-up sm:rounded-3xl',
         size === 'sm' && 'sm:max-w-md', size === 'md' && 'sm:max-w-xl', size === 'lg' && 'sm:max-w-3xl', size === 'xl' && 'sm:max-w-5xl')}>
         <header className="flex items-center justify-between gap-3 px-6 pb-2 pt-5">
@@ -241,7 +241,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
 /* ───────── Tabs ───────── */
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="scroll-thin mb-5 flex w-full gap-1 overflow-x-auto rounded-xl border border-line/70 bg-surface/70 p-1 px-2 shadow-[0_1px_2px_rgb(12_13_17/0.04)] backdrop-blur sm:w-fit" role="tablist">
+    <div className="scroll-thin mb-5 flex w-full gap-1 overflow-x-auto rounded-xl border border-line/70 bg-surface/70 p-1 px-2 shadow-[0_1px_2px_rgb(10_18_40/0.04)] backdrop-blur sm:w-fit" role="tablist">
       {tabs.map((tb) => (
         <button key={tb.key} role="tab" aria-selected={value === tb.key} onClick={() => onChange(tb.key)}
           className={clsx('relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-all',

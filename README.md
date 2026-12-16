@@ -1,4 +1,4 @@
-# PITWALL Aftersales Command
+# SENTINEL Aftersales Command
 
 **Regional Aftersales Intelligence & Workshop Management for the FOTON dealer network**
 
