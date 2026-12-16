@@ -326,7 +326,7 @@ export default function CommandCenter() {
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 text-xs font-medium text-white/55">
-              <span className={clsx('inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em]', s?.period.isCurrent ? 'bg-[#00c4b4]/15 text-[#2fe0cf]' : 'bg-white/10 text-white/70')}>
+              <span className={clsx('inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 font-bold', th ? 'text-[11.5px]' : 'text-[10.5px] uppercase tracking-[0.14em]', s?.period.isCurrent ? 'bg-[#00c4b4]/15 text-[#2fe0cf]' : 'bg-white/10 text-white/70')}>
                 <span className={clsx('size-1.5 rounded-full', s?.period.isCurrent ? 'animate-live bg-[#2fe0cf]' : 'bg-white/50')} />
                 {s?.period.isCurrent ? (th ? 'สด' : 'Live') : (th ? 'ย้อนหลัง' : 'Historical')}
               </span>
@@ -351,7 +351,7 @@ export default function CommandCenter() {
             return (
               <button key={x.key} disabled={!s || !x.rows} onClick={() => s && x.rows && doDrill(x.label, x.rows(s))}
                 className="group bg-[#0e0f11]/80 p-4 text-left transition enabled:hover:bg-[#1b1d20] sm:p-5">
-                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55"><span aria-hidden className="h-3 w-[3px] rounded-full bg-[#2fe0cf]" />{heroLabel[x.key]}</p>
+                <p className={clsx('flex items-center gap-2 font-semibold text-white/55', th ? 'text-[13px]' : 'text-[12px] uppercase tracking-[0.08em]')}><span aria-hidden className="h-3 w-[3px] rounded-full bg-[#2fe0cf]" />{heroLabel[x.key]}</p>
                 <div className="mt-2 flex items-end gap-2">
                   <span className="font-display text-[36px] font-semibold leading-none text-white sm:text-[42px]">
                     {!s ? '—' : v === null || v === undefined ? <span className="text-[15px] font-medium tracking-normal text-white/40">{t('insufficient')}</span> : num(v as number, 1)}

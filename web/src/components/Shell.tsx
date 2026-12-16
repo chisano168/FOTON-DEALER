@@ -91,7 +91,7 @@ function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed
         return (
           <div key={g.label} className="mt-3 first:mt-0">
             {!collapsed && (
-              <button onClick={() => toggle(g.label)} className="mb-1 flex w-full items-center gap-1 rounded-md px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/35 hover:text-white/60">
+              <button onClick={() => toggle(g.label)} className={clsx('mb-1 flex w-full items-center gap-1 rounded-md px-3 py-1 font-semibold text-white/35 hover:text-white/60', lang === 'th' ? 'text-[12px]' : 'text-[10.5px] uppercase tracking-[0.16em]')}>
                 {t(g.label)}<ChevronRight className={clsx('ml-auto size-3.5 transition-transform', open && 'rotate-90')} />
               </button>
             )}
