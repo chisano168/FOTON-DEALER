@@ -3,9 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import {
-  Bell, BarChart3, Boxes, Briefcase, Building2, CalendarCheck, Car, ChevronDown, ClipboardList, Columns3, FileText, Gauge, Hourglass, KeyRound,
-  LayoutDashboard, ListChecks, LogOut, Menu, Moon, PhoneCall, Plus, Repeat2, Search, Settings2, ShieldCheck, Sun, Truck, Users, Wrench, X,
-  BookOpen, Sparkles, ShieldAlert, Library, Type, Wind, WifiOff, Clock3,
+  Bell, BarChart3, Boxes, Building2, Car, ChevronDown, ClipboardList, Columns3, FileText, Gauge, Hourglass, KeyRound,
+  ListChecks, LogOut, Menu, Moon, PhoneCall, Plus, Repeat2, Search, Settings2, ShieldCheck, Sun, Truck, Users, Wrench, X,
+  BookOpen, Sparkles, ShieldAlert, Library, Type, Wind, WifiOff, Clock3, ChevronRight, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 import { api, qs } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -27,7 +27,6 @@ const NAV: NavGroup[] = [
     { to: '/reports', label: 'navReports', icon: I(FileText), perm: 'report.view' },
   ] },
   { label: 'grpWorkshop', items: [
-    { to: '/jobs/new', label: 'navNewJob', icon: I(Plus), perm: 'job.create' },
     { to: '/jobs', label: 'navJobs', icon: I(ClipboardList), perm: 'job.view', end: true },
     { to: '/board', label: 'navKanban', icon: I(Columns3), perm: 'job.view' },
     { to: '/aging', label: 'navAging', icon: I(Hourglass), perm: 'job.view' },
@@ -57,28 +56,62 @@ function useNavVisible() {
   return (it: NavItem) => (it.perm === '__admin' ? ADMIN_PERMS.some(can) : !it.perm || can(it.perm));
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useI18n();
+/** Short menu labels — page titles keep their full names. */
+const SHORT: Record<string, [string, string]> = {
+  '/': ['ภาพรวม', 'Overview'], '/briefing': ['สรุปวันนี้', 'Briefing'], '/alerts': ['แจ้งเตือน', 'Alerts'], '/actions': ['งานสั่งการ', 'Actions'],
+  '/reports': ['รายงาน', 'Reports'], '/jobs': ['งานซ่อม', 'Jobs'], '/board': ['บอร์ด', 'Board'], '/aging': ['อายุงาน', 'Aging'],
+  '/delays': ['ความล่าช้า', 'Delays'], '/parts': ['อะไหล่ & RO', 'Parts & RO'], '/warranty': ['รับประกัน', 'Warranty'], '/technicians': ['ช่าง', 'Technicians'],
+  '/followups': ['ติดตามลูกค้า', 'Follow-ups'], '/repeats': ['ซ่อมซ้ำ', 'Repeats'], '/customers': ['ลูกค้า', 'Customers'], '/vehicles': ['รถ', 'Vehicles'],
+  '/fleet': ['กองรถ', 'Fleets'], '/models': ['รุ่นรถ', 'Models'], '/model-review': ['รุ่นรอตรวจ', 'Model review'], '/catalog': ['แคตตาล็อก', 'Catalog'], '/admin': ['ตั้งค่าระบบ', 'Settings'],
+};
+
+function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed?: boolean }) {
+  const { t, lang } = useI18n();
   const visible = useNavVisible();
-  const { me } = useAuth();
+  const { me, can } = useAuth();
+  const loc = useLocation();
   const alerts = useQuery({ queryKey: ['alert-count'], queryFn: () => api.get(`/ops/alerts${qs({ resolution: 'OPEN', pageSize: 1 })}`), enabled: !!me?.permissions.includes('alert.view'), refetchInterval: 120_000 });
+  const [closed, setClosed] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('fsc.navClosed') ?? '["grpCustomer","grpSystem"]'); } catch { return []; } });
+  const toggle = (g: string) => setClosed((c) => { const n = c.includes(g) ? c.filter((x) => x !== g) : [...c, g]; localStorage.setItem('fsc.navClosed', JSON.stringify(n)); return n; });
+  const isActive = (it: NavItem) => (it.end ? loc.pathname === it.to : loc.pathname === it.to || loc.pathname.startsWith(it.to + '/'));
+  const label = (it: NavItem) => SHORT[it.to]?.[lang === 'th' ? 0 : 1] ?? t(it.label);
   return (
     <nav className="scroll-thin flex-1 overflow-y-auto px-3 pb-6" aria-label="main">
+      {can('job.create') && (
+        <NavLink to="/jobs/new" onClick={onNavigate} title={t('navNewJob')}
+          className={clsx('mb-4 mt-1 flex items-center justify-center gap-2 rounded-xl bg-brand-grad font-semibold text-white shadow-glow hairline-top transition hover:brightness-110', collapsed ? 'size-11 mx-auto' : 'h-11 px-4 text-sm')}>
+          <Plus className="size-[18px]" />{!collapsed && t('navNewJob')}
+        </NavLink>
+      )}
       {NAV.map((g) => {
         const items = g.items.filter(visible);
         if (!items.length) return null;
+        const open = collapsed || !closed.includes(g.label) || items.some(isActive);
         return (
-          <div key={g.label} className="mt-5 first:mt-2">
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-white/40">{t(g.label)}</p>
-            {items.map((it) => (
-              <NavLink key={it.to} to={it.to} end={it.end} onClick={onNavigate}
-                className={({ isActive }) => clsx('group mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] font-medium transition-all',
-                  isActive ? 'bg-white/12 text-white shadow-[inset_3px_0_0_var(--brand)]' : 'text-white/70 hover:bg-white/6 hover:text-white')}>
-                <span className="opacity-90">{it.icon}</span>
-                <span className="flex-1 truncate">{t(it.label)}</span>
-                {it.to === '/alerts' && (alerts.data?.total ?? 0) > 0 && <span className="rounded-full bg-crit px-1.5 text-[11px] font-bold text-white tabular">{alerts.data.total}</span>}
-              </NavLink>
-            ))}
+          <div key={g.label} className="mt-3 first:mt-0">
+            {!collapsed && (
+              <button onClick={() => toggle(g.label)} className="mb-1 flex w-full items-center gap-1 rounded-md px-3 py-1 text-[12px] font-medium text-white/35 hover:text-white/60">
+                {t(g.label)}<ChevronRight className={clsx('ml-auto size-3.5 transition-transform', open && 'rotate-90')} />
+              </button>
+            )}
+            {open && items.map((it) => {
+              const count = it.to === '/alerts' ? alerts.data?.total ?? 0 : 0;
+              return (
+                <NavLink key={it.to} to={it.to} end={it.end} onClick={onNavigate} title={collapsed ? label(it) : undefined}
+                  className={({ isActive: a }) => clsx('group relative mb-0.5 flex items-center gap-3 rounded-xl text-[14px] font-medium transition-all',
+                    collapsed ? 'mx-auto size-11 justify-center' : 'px-3 py-2',
+                    a ? 'bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]' : 'text-white/60 hover:bg-white/[0.05] hover:text-white')}>
+                  {({ isActive: a }) => (<>
+                    {a && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-grad" />}
+                    <span className={clsx('transition-colors', a ? 'text-brand-2' : '')}>{it.icon}</span>
+                    {!collapsed && <span className="flex-1 truncate">{label(it)}</span>}
+                    {count > 0 && (collapsed
+                      ? <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-crit ring-2 ring-midnight" />
+                      : <span className="rounded-full bg-crit/90 px-1.5 text-[11px] font-bold text-white tabular">{count}</span>)}
+                  </>)}
+                </NavLink>
+              );
+            })}
           </div>
         );
       })}
@@ -104,10 +137,10 @@ function GlobalSearch() {
   const TYPE: Record<string, [string, string]> = { job: ['งาน', 'Job'], vehicle: ['รถ', 'Vehicle'], customer: ['ลูกค้า', 'Customer'], ro: ['FOTON RO', 'FOTON RO'], po: ['PO', 'PO'], warranty: ['รับประกัน', 'Warranty'] };
   return (
     <div ref={box} className="relative w-full max-w-xl">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
       <input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} placeholder={t('searchHint')}
-        className="h-10 w-full rounded-xl border border-line bg-surface-2 pl-9 pr-14 text-sm text-ink placeholder:text-ink-3 focus:border-brand focus:bg-surface focus:outline-none focus:ring-3 focus:ring-brand/15" aria-label={t('search')} />
-      <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1.5 text-[10px] text-ink-3 sm:block">Ctrl K</kbd>
+        className="h-10 w-full rounded-full border border-line/80 bg-surface-2/80 pl-10 pr-16 text-sm text-ink placeholder:text-ink-3 transition focus:border-brand focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand/12" aria-label={t('search')} />
+      <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink-3 sm:block">⌘K</kbd>
       {open && dq.length >= 2 && (
         <div className="absolute left-0 right-0 top-12 z-40 max-h-[60vh] overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-xl animate-fade-up scroll-thin">
           {r.isLoading && <p className="p-3 text-sm text-ink-2">{t('loading')}</p>}
@@ -232,7 +265,7 @@ function UserMenu() {
     <>
       <Popover width="w-72" button={(toggle) => (
         <button onClick={toggle} className="flex items-center gap-2 rounded-xl py-1 pl-1 pr-2 hover:bg-surface-2" aria-label="user menu">
-          <span className="grid size-8 place-items-center rounded-lg bg-brand text-xs font-bold text-brand-ink">{initials}</span>
+          <span className="grid size-9 place-items-center rounded-full bg-brand-grad text-xs font-bold text-white shadow-glow">{initials}</span>
           <span className="hidden text-left lg:block"><span className="block max-w-[140px] truncate text-sm font-semibold leading-tight text-ink">{me.user.fullName}</span><span className="block text-[11px] leading-tight text-ink-2">{L(ROLES, me.user.role)}</span></span>
           <ChevronDown className="hidden size-4 text-ink-3 lg:block" />
         </button>
@@ -288,57 +321,62 @@ export function Shell() {
   const { t, pick } = useI18n();
   const { activeDealer, me } = useAuth();
   const [mobile, setMobile] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('fsc.rail') === '1');
   const loc = useLocation();
   useEffect(() => { setMobile(false); }, [loc.pathname]);
+  useEffect(() => { localStorage.setItem('fsc.rail', collapsed ? '1' : '0'); }, [collapsed]);
   const demo = me?.dealers.some((d) => d.code.startsWith('DEMO') && (!me.activeDealerId || d.id === me.activeDealerId));
+  const subtitle = activeDealer ? pick(activeDealer.name, activeDealer.nameEn) : me?.isRegional ? t('allDealers') : '';
 
-  const brandBlock = (
-    <div className="flex items-center gap-3 px-5 pb-2 pt-5">
-      <div className="grid size-10 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15"><Briefcase className="size-5 text-white" /></div>
-      <div className="min-w-0">
-        <p className="text-[15px] font-bold leading-tight tracking-tight text-white">FOTON<span className="text-white/60"> Service Command</span></p>
-        <p className="truncate text-[11px] text-white/50">{activeDealer ? pick(activeDealer.name, activeDealer.nameEn) : me?.isRegional ? t('navCommand') : ''}</p>
+  const brandBlock = (rail: boolean) => (
+    <div className={clsx('flex items-center gap-3 pb-5 pt-5', rail ? 'justify-center px-2' : 'px-5')}>
+      <div className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-brand-grad shadow-glow hairline-top">
+        <span className="text-lg font-black tracking-tighter text-white">F</span>
       </div>
+      {!rail && (
+        <div className="min-w-0">
+          <p className="text-[15px] font-bold leading-tight tracking-tight text-white">FOTON <span className="font-medium text-white/55">Service</span></p>
+          <p className="truncate text-[11px] text-white/45">{subtitle}</p>
+        </div>
+      )}
     </div>
   );
 
   return (
     <div className="flex h-full">
-      <aside className="hidden w-[264px] shrink-0 flex-col bg-navy lg:flex no-print">{brandBlock}<Sidebar /><Footer /></aside>
+      <aside className={clsx('relative hidden shrink-0 flex-col bg-premium transition-[width] duration-300 lg:flex no-print', collapsed ? 'w-[76px]' : 'w-[252px]')}>
+        {brandBlock(collapsed)}
+        <Sidebar collapsed={collapsed} />
+        <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'expand menu' : 'collapse menu'}
+          className={clsx('mx-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-white/40 hover:bg-white/5 hover:text-white/70', collapsed && 'justify-center')}>
+          {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" />{t('collapse')}</>}
+        </button>
+      </aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/50 animate-fade" onClick={() => setMobile(false)} />
-          <aside className="relative flex h-full w-[280px] flex-col bg-navy animate-slide-in">
+          <div className="absolute inset-0 bg-[#050914]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
+          <aside className="relative flex h-full w-[280px] flex-col bg-premium animate-slide-in">
             <button onClick={() => setMobile(false)} className="absolute right-3 top-5 rounded-lg p-1.5 text-white/70 hover:bg-white/10" aria-label="close"><X className="size-5" /></button>
-            {brandBlock}<Sidebar onNavigate={() => setMobile(false)} /><Footer />
+            {brandBlock(false)}<Sidebar onNavigate={() => setMobile(false)} />
           </aside>
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:px-5 no-print">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line/60 bg-surface/70 px-3 backdrop-blur-xl sm:px-6 no-print">
           <button onClick={() => setMobile(true)} className="grid size-10 place-items-center rounded-xl text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="menu"><Menu className="size-5" /></button>
           <GlobalSearch />
-          <div className="ml-auto flex items-center gap-1.5">
-            {demo && <Badge tone="warn" className="hidden sm:inline-flex">{t('demoBadge')}</Badge>}
+          <div className="ml-auto flex items-center gap-2">
+            {demo && <span className="hidden sm:inline-flex"><Badge tone="warn">{t('demoBadge')}</Badge></span>}
             <DealerSwitcher />
             <Notifications />
             <UserMenu />
           </div>
         </header>
         <main className="scroll-thin flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1600px] px-3 py-5 sm:px-6 sm:py-6"><Outlet /></div>
+          <div className="mx-auto w-full max-w-[1560px] px-3 py-6 sm:px-8 sm:py-8"><Outlet /></div>
         </main>
       </div>
-    </div>
-  );
-}
-
-function Footer() {
-  return (
-    <div className="flex items-center gap-2 border-t border-white/10 px-5 py-3 text-[11px] text-white/40">
-      <CalendarCheck className="size-3.5" /> Asia/Bangkok · v1.0
-      <LayoutDashboard className="ml-auto size-3.5 opacity-0" />
     </div>
   );
 }

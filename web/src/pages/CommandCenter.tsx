@@ -10,7 +10,7 @@ import { api, qs } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n, STATUS, LABELS } from '../lib/i18n';
 import { BAND_LABEL, fmtDate, fmtDateTime, num, relTime, type Band } from '../lib/format';
-import { AgingBadge, Badge, Button, Card, Empty, ErrorBox, Kpi, Modal, PageHeader, Skeleton, StatusBadge, Table, useToast, type Column } from '../components/ui';
+import { AgingBadge, Badge, Button, Card, Empty, ErrorBox, Kpi, Modal, Skeleton, StatusBadge, Table, useToast, type Column } from '../components/ui';
 import { AGING_RAMP, Columns, RankedBars } from '../components/charts';
 import { DealerFilter, PeriodFilter, todayPeriod, type Period } from '../components/filters';
 import { GenerateReportButton } from './Reports';
@@ -56,7 +56,7 @@ export function WipTable({ rows, showDealer, dense }: { rows: WipRow[]; showDeal
   const { t, L, lang } = useI18n();
   const nav = useNavigate();
   const cols: Column<WipRow>[] = [
-    { key: 'job', header: t('jobNo'), render: (r) => <span className="font-semibold text-brand">{r.jobNo}</span> },
+    { key: 'job', header: t('jobNo'), render: (r) => <span className="whitespace-nowrap font-semibold text-brand">{r.jobNo}</span> },
     ...(showDealer ? [{ key: 'dealer', header: t('dealer'), render: (r: WipRow) => <Badge>{r.dealerCode}</Badge> }] : []),
     { key: 'veh', header: t('registration'), render: (r) => <div><p className="font-medium">{r.registration ?? r.vin}</p><p className="text-xs text-ink-2">{r.model ?? '—'}</p></div> },
     { key: 'aging', header: t('aging'), render: (r) => <AgingBadge days={r.agingDays} compact /> },
@@ -310,35 +310,92 @@ export default function CommandCenter() {
     { key: 'avgTurnaroundDays', label: th ? 'เวลาซ่อมเฉลี่ย (วัน)' : 'Avg turnaround (days)', icon: <Gauge className="size-5" />, down: true },
   ];
 
+  const heroKeys = ['totalInWorkshop', 'newJobs', 'delivered', 'avgTurnaroundDays'];
+  const hero = kpis.filter((x) => heroKeys.includes(x.key));
+  const risks = kpis.filter((x) => !heroKeys.includes(x.key));
+  const active = s ? risks.filter((x) => (k[x.key] ?? 0) > 0) : [];
+  const heroLabel: Record<string, string> = th
+    ? { totalInWorkshop: 'รถในศูนย์', newJobs: 'รับใหม่', delivered: 'ส่งมอบ', avgTurnaroundDays: 'ซ่อมเฉลี่ย (วัน)' }
+    : { totalInWorkshop: 'In workshop', newJobs: 'New', delivered: 'Delivered', avgTurnaroundDays: 'Avg days' };
+
   return (
     <div>
-      <PageHeader title={title} icon={<Gauge className="size-5" />}
-        subtitle={s ? <>{t('asOf')} {fmtDateTime(s.period.asOf, lang)} · {s.period.isCurrent ? (th ? 'ข้อมูลปัจจุบัน' : 'live data') : (th ? 'ข้อมูลย้อนหลังตามประวัติสถานะ' : 'historical, from status history')}</> : undefined}
-        actions={<>
-          {can('briefing.view') && <Button variant="secondary" icon={<Sparkles className="size-4" />} onClick={() => nav('/briefing')}>{t('navBriefing')}</Button>}
-          {can('report.generate') && <GenerateReportButton period={period} dealerId={dealerId} />}
-        </>}
-      />
+      {/* ───── Hero ───── */}
+      <section className="relative mb-6 overflow-hidden rounded-3xl bg-premium p-5 shadow-lift hairline-top sm:p-7 animate-fade-up">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand/30 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-white/55">
+              <span className={clsx('size-2 rounded-full', s?.period.isCurrent ? 'bg-emerald-400 shadow-[0_0_0_4px_rgb(52_211_153/0.18)]' : 'bg-white/40')} />
+              {s ? <>{s.period.isCurrent ? (th ? 'สด' : 'Live') : (th ? 'ย้อนหลัง' : 'Historical')} · {fmtDateTime(s.period.asOf, lang)}</> : '…'}
+            </div>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-[30px]">{title}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 no-print">
+            {can('briefing.view') && (
+              <button onClick={() => nav('/briefing')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/[0.13]">
+                <Sparkles className="size-4 text-brand-2" />{t('navBriefing')}
+              </button>
+            )}
+            {can('report.generate') && <GenerateReportButton period={period} dealerId={dealerId} />}
+          </div>
+        </div>
+        <div className="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/[0.08] sm:grid-cols-4">
+          {hero.map((x) => {
+            const v = k[x.key];
+            const d = s ? delta(s, x.key) : null;
+            const good = d !== null && d !== 0 && (x.key === 'delivered' || x.key === 'newJobs' ? d > 0 : d < 0);
+            return (
+              <button key={x.key} disabled={!s || !x.rows} onClick={() => s && x.rows && doDrill(x.label, x.rows(s))}
+                className="group bg-[#0b142b]/80 p-4 text-left transition enabled:hover:bg-[#0f1b38] sm:p-5">
+                <p className="text-[13px] font-medium text-white/55">{heroLabel[x.key]}</p>
+                <div className="mt-2 flex items-end gap-2">
+                  <span className="text-[34px] font-bold leading-none tracking-tight text-white tabular sm:text-[40px]">
+                    {!s ? '—' : v === null || v === undefined ? <span className="text-base text-white/40">{t('insufficient')}</span> : num(v as number, 1)}
+                  </span>
+                  {d !== null && d !== 0 && (
+                    <span className={clsx('mb-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular', good ? 'bg-emerald-400/15 text-emerald-300' : 'bg-rose-400/15 text-rose-300')}>
+                      {d > 0 ? '▲' : '▼'} {Math.abs(Math.round(d * 10) / 10)}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 no-print">
+      {/* ───── Filters ───── */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 no-print">
         <div className="flex flex-wrap items-center gap-2"><PeriodFilter value={period} onChange={setPeriod} /><DealerFilter value={dealerId} onChange={setDealerId} /></div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" icon={<RefreshCw className={clsx('size-4', snap.isFetching && 'animate-spin')} />} onClick={() => void snap.refetch()}>{t('refresh')}</Button>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="sm" aria-label={t('refresh')} title={t('refresh')} icon={<RefreshCw className={clsx('size-4', snap.isFetching && 'animate-spin')} />} onClick={() => void snap.refetch()} />
           {L.canCustomize && (editing
             ? <><Button size="sm" variant="secondary" onClick={() => L.setWidgets(DEFAULT_LAYOUT)}>{t('resetLayout')}</Button><Button size="sm" loading={L.save.isPending} onClick={() => { L.save.mutate(L.widgets); setEditing(false); }}>{t('doneCustomizing')}</Button></>
-            : <Button size="sm" variant="secondary" icon={<LayoutGrid className="size-4" />} onClick={() => setEditing(true)}>{t('customize')}</Button>)}
+            : <Button size="sm" variant="ghost" aria-label={t('customize')} title={t('customize')} icon={<LayoutGrid className="size-4" />} onClick={() => setEditing(true)} />)}
         </div>
       </div>
 
       {snap.error && <ErrorBox error={snap.error} onRetry={() => void snap.refetch()} />}
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {kpis.map((x) => s ? (
-          <Kpi key={x.key} label={x.label} icon={x.icon} tone={(k[x.key] ?? 0) > 0 ? x.tone : undefined}
-            value={k[x.key] === null || k[x.key] === undefined ? <span className="text-lg text-ink-3">{t('insufficient')}</span> : num(k[x.key] as number, 1)}
-            delta={delta(s, x.key)} goodWhenDown={x.down}
+      {/* ───── Needs attention: only what is non-zero ───── */}
+      <div className="mb-3 flex items-center gap-2">
+        <h2 className="text-[15px] font-semibold text-ink">{th ? 'ต้องจัดการ' : 'Needs attention'}</h2>
+        {s && <span className="rounded-full bg-ink/[0.06] px-2 text-xs font-semibold text-ink-2 tabular">{active.length}</span>}
+      </div>
+      <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        {!s && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[116px] rounded-2xl" />)}
+        {s && active.map((x) => (
+          <Kpi key={x.key} label={x.label} icon={x.icon} tone={x.tone}
+            value={num(k[x.key] as number, 1)} delta={delta(s, x.key)} goodWhenDown={x.down}
             onClick={x.rows ? () => doDrill(x.label, x.rows!(s)) : x.to ? () => nav(x.to!) : undefined} />
-        ) : <Skeleton key={x.key} className="h-[104px]" />)}
+        ))}
+        {s && !active.length && (
+          <div className="card-premium col-span-full flex items-center gap-3 p-5">
+            <span className="grid size-10 place-items-center rounded-xl bg-ok/10 text-ok"><CheckCircle2 className="size-5" /></span>
+            <p className="font-semibold text-ink">{th ? 'ทุกอย่างปกติ ไม่มีเรื่องค้าง' : 'All clear — nothing needs attention'}</p>
+          </div>
+        )}
       </div>
 
       {editing && missing.length > 0 && (

@@ -1,13 +1,10 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/anuphan/wght.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@font-face { font-family: 'Sarabun'; src: url('/fonts/Sarabun-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Sarabun'; src: url('/fonts/Sarabun-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'Sarabun'; src: url('/fonts/Sarabun-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-
 @theme {
-  --font-sans: 'Sarabun', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Anuphan Variable', 'Anuphan', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -16,32 +13,46 @@
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-deep: var(--brand-deep);
   --color-brand-ink: var(--brand-ink);
-  --color-navy: #0b1f3a;
+  --color-gold: var(--gold);
+  --color-navy: #070d1d;
+  --color-midnight: #070d1d;
+  --color-midnight-2: #0f1b38;
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-serious: var(--serious);
   --color-crit: var(--crit);
-  --animate-fade-up: fade-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+  --shadow-card: 0 1px 2px rgb(11 19 36 / 0.04), 0 10px 30px -14px rgb(11 19 36 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(11 19 36 / 0.05), 0 22px 44px -18px rgb(11 19 36 / 0.25);
+  --shadow-glow: 0 8px 24px -8px color-mix(in oklab, var(--brand) 60%, transparent);
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.2s ease-out both;
   --animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
 :root {
   color-scheme: light;
-  --ink: #141a24;
-  --ink-2: #5a6475;
-  --ink-3: #8a93a3;
-  --page: #f3f5f8;
+  --ink: #0b1324;
+  --ink-2: #566078;
+  --ink-3: #8a93a8;
+  --page: #f3f5fa;
   --surface: #ffffff;
-  --surface-2: #f7f8fa;
-  --line: #e3e7ee;
-  --brand: #1d5fd1;
+  --surface-2: #f5f7fc;
+  --line: #e4e8f1;
+  --brand: #2f6bff;
+  --brand-2: #17b5ff;
+  --brand-deep: #1c4fd8;
   --brand-ink: #ffffff;
+  --gold: #b8924a;
   --ok: #0a8a1f;
   --warn: #b77900;
   --serious: #d2611f;
@@ -55,14 +66,18 @@
 }
 .dark {
   color-scheme: dark;
-  --ink: #e9edf3;
-  --ink-2: #a3acbb;
-  --ink-3: #6f7889;
-  --page: #0a0e15;
-  --surface: #121823;
-  --surface-2: #19202c;
-  --line: #263041;
+  --ink: #eef2fa;
+  --ink-2: #a2acc2;
+  --ink-3: #6c7791;
+  --page: #060a14;
+  --surface: #0d1325;
+  --surface-2: #131b31;
+  --line: #1e2842;
+  --brand: #4d82ff;
+  --brand-2: #2fc3ff;
+  --brand-deep: #3466f0;
   --brand-ink: #ffffff;
+  --gold: #d6b26a;
   --ok: #3cc456;
   --warn: #fbb315;
   --serious: #f18a59;
@@ -72,10 +87,41 @@
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 30px -16px rgb(0 0 0 / 0.6);
+}
+
+/* ───── Premium surfaces ───── */
+@utility bg-premium {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(47 107 255 / 0.28) 0%, transparent 55%),
+    radial-gradient(80% 60% at 0% 100%, rgb(23 181 255 / 0.12) 0%, transparent 60%),
+    linear-gradient(160deg, #0a1328 0%, #070d1d 55%, #050914 100%);
+  color: #fff;
+}
+@utility bg-brand-grad {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+}
+@utility text-brand-grad {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@utility card-premium {
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+}
+@utility hairline-top {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
 html, body, #root { height: 100%; }
-body { background: var(--page); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body {
+  background: radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--brand) 7%, transparent), transparent 70%), var(--page);
+  background-attachment: fixed;
+  color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: 'ss01';
+}
+h1, h2, h3 { letter-spacing: -0.01em; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* Large-text mode for low-literacy / older users */

@@ -63,9 +63,9 @@ export default function JobDetail() {
       <Link to="/jobs" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-2 hover:text-ink"><ChevronLeft className="size-4" />{t('navJobs')}</Link>
 
       {/* Header */}
-      <div className="mb-4 rounded-2xl border border-line bg-surface p-4 shadow-sm animate-fade-up sm:p-5">
+      <div className="card-premium mb-5 p-5 animate-fade-up sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
-          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand"><Car className="size-7" /></div>
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-premium text-brand-2 shadow-lift hairline-top"><Car className="size-7" /></div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-ink tabular">{job.jobNo}</h1>
@@ -93,7 +93,7 @@ export default function JobDetail() {
               {FLOW.map((s, i) => (
                 <li key={s} className="flex flex-1 items-center">
                   <div className="flex flex-col items-center gap-1">
-                    <span className={clsx('grid size-7 place-items-center rounded-full text-xs font-bold transition', i < flowIdx || job.status === 'DELIVERED' ? 'bg-ok text-white' : i === flowIdx ? 'bg-brand text-brand-ink ring-4 ring-brand/20' : 'bg-surface-2 text-ink-3')}>{i + 1}</span>
+                    <span className={clsx('grid size-7 place-items-center rounded-full text-xs font-bold transition', i < flowIdx || job.status === 'DELIVERED' ? 'bg-ok text-white' : i === flowIdx ? 'bg-brand-grad text-white shadow-glow ring-4 ring-brand/15' : 'bg-surface-2 text-ink-3')}>{i + 1}</span>
                     <span className={clsx('whitespace-nowrap text-[11px] font-semibold', i === flowIdx ? 'text-brand' : 'text-ink-3')}>{L(STATUS, s)}</span>
                   </div>
                   {i < FLOW.length - 1 && <span className={clsx('mx-1 h-0.5 flex-1 rounded', i < flowIdx ? 'bg-ok' : 'bg-line')} />}
@@ -105,7 +105,7 @@ export default function JobDetail() {
 
         {/* Allowed transitions */}
         {open && job.status !== 'DRAFT' && can('job.status') && job.allowedTransitions?.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4 no-print">
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line/70 pt-4 no-print">
             <span className="text-sm font-semibold text-ink-2">{t('moveTo')}:</span>
             {job.allowedTransitions.filter((s: string) => s !== 'DELIVERED' && (s !== 'CANCELLED' || can('job.cancel'))).map((s: string) => (
               <Button key={s} size="sm" variant={s === 'CANCELLED' ? 'ghost' : 'subtle'} className={s === 'CANCELLED' ? 'text-crit' : ''} onClick={() => setStatusOpen(s)}>
@@ -117,11 +117,13 @@ export default function JobDetail() {
       </div>
 
       {openAlerts.length > 0 && (
-        <div className="mb-4 space-y-2">
-          {openAlerts.slice(0, 4).map((a: any) => (
-            <Notice key={a.id} tone={a.priority === 'CRITICAL' ? 'crit' : 'warn'} icon={<Bell className={clsx('mt-0.5 size-4 shrink-0', a.priority === 'CRITICAL' ? 'text-crit' : 'text-warn')} />}>
-              <span className="font-semibold">{L(ALERT_TYPES, a.type)}:</span> {a.title} — <span className="text-ink-2">{a.recommendedAction}</span> <Link to="/alerts" className="font-semibold text-brand">→</Link>
-            </Notice>
+        <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-warn/25 bg-warn/[0.06] px-4 py-3 animate-fade-up">
+          <span className="mr-1 flex items-center gap-1.5 text-sm font-semibold text-ink"><Bell className="size-4 text-warn" />{th ? 'ต้องทำ' : 'To do'}</span>
+          {openAlerts.map((a: any) => (
+            <Link key={a.id} to="/alerts" title={`${a.title} — ${a.recommendedAction ?? ''}`}
+              className={clsx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold transition hover:brightness-95', a.priority === 'CRITICAL' ? 'bg-crit/12 text-crit' : 'bg-surface text-ink shadow-[0_1px_2px_rgb(11_19_36/0.06)]')}>
+              <span className={clsx('size-1.5 rounded-full', a.priority === 'CRITICAL' ? 'bg-crit' : 'bg-warn')} />{L(ALERT_TYPES, a.type)}
+            </Link>
           ))}
         </div>
       )}

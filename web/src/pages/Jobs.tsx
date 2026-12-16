@@ -75,7 +75,7 @@ export default function Jobs() {
         {res.isLoading ? <Loading /> : res.error ? <div className="p-4"><ErrorBox error={res.error} /></div> : (
           <>
             <Table<JobListItem> rows={res.data.items} rowKey={(r) => r.id} onRowClick={(r) => nav(`/jobs/${r.id}`)} columns={[
-              { key: 'no', header: t('jobNo'), render: (r) => <div><p className="font-semibold text-brand">{r.jobNo}</p>{multi && <p className="text-xs text-ink-2">{dealerCode(r.dealerId)}</p>}</div> },
+              { key: 'no', header: t('jobNo'), render: (r) => <div><p className="whitespace-nowrap font-semibold text-brand">{r.jobNo}</p>{multi && <p className="text-xs text-ink-2">{dealerCode(r.dealerId)}</p>}</div> },
               { key: 'veh', header: t('registration'), render: (r) => <div><p className="font-medium">{r.vehicle.registration ?? '—'}</p><p className="text-xs text-ink-2">{r.vehicle.vin}</p></div> },
               { key: 'model', header: t('model'), render: (r) => <div className="max-w-[180px]"><p className="truncate text-sm">{r.vehicle.modelNameSnapshot ?? '—'}</p>{r.vehicle.modelSourceType === 'CUSTOM' && <Badge tone="warn">{t('unverifiedModel')}</Badge>}</div> },
               { key: 'cust', header: t('customer'), render: (r) => <span className="line-clamp-1 max-w-[180px] text-sm">{r.customer?.name ?? '—'}</span> },

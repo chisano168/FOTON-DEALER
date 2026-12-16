@@ -41,20 +41,18 @@ export function LoginPage() {
 
   return (
     <div className="relative grid min-h-full lg:grid-cols-[1.1fr_1fr]">
-      <div className="relative hidden overflow-hidden bg-navy lg:block">
+      <div className="relative hidden overflow-hidden bg-premium lg:block">
         <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '22px 22px' }} />
-        <div className="absolute -bottom-40 -left-40 size-[520px] rounded-full bg-[#1d5fd1]/30 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 size-[560px] rounded-full bg-brand/30 blur-3xl" /><div className="absolute -right-32 top-20 size-[380px] rounded-full bg-brand-2/15 blur-3xl" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20"><ShieldCheck className="size-6" /></div><span className="text-lg font-bold">FOTON Service Command</span></div>
+          <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-xl bg-brand-grad shadow-glow hairline-top"><span className="text-xl font-black tracking-tighter">F</span></div><span className="text-lg font-bold">FOTON <span className="font-medium text-white/55">Service Command</span></span></div>
           <div className="max-w-lg animate-fade-up">
-            <h1 className="text-4xl font-bold leading-tight tracking-tight">{lang === 'th' ? 'ทุกคันในศูนย์ ทุกวันที่รอ อยู่ในสายตา' : 'Every vehicle. Every waiting day. In view.'}</h1>
-            <p className="mt-4 text-base leading-relaxed text-white/70">{t('appTagline')}</p>
-            <ul className="mt-8 space-y-3 text-sm text-white/80">
-              {(lang === 'th'
-                ? ['ติดตามอายุงานตั้งแต่วันรับรถ ไม่รีเซ็ตเมื่อเปลี่ยนสถานะ', 'ติดตาม FOTON RO และอะไหล่ค้างรับแบบละเอียด', 'รายงานประจำวัน PDF / Excel ในคลิกเดียว']
-                : ['Aging counted from reception — never reset by status changes', 'FOTON RO and outstanding parts tracked line by line', 'Daily report in PDF / Excel with one click']
-              ).map((s) => <li key={s} className="flex items-start gap-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#f47230]" />{s}</li>)}
-            </ul>
+            <h1 className="text-[44px] font-bold leading-[1.15] tracking-tight">{lang === 'th' ? <>ทุกคันในศูนย์<br /><span className="text-brand-grad">อยู่ในสายตา</span></> : <>Every vehicle.<br /><span className="text-brand-grad">In view.</span></>}</h1>
+            <div className="mt-10 flex flex-wrap gap-2.5">
+              {(lang === 'th' ? ['อายุงานไม่รีเซ็ต', 'ติดตาม FOTON RO', 'รายงานคลิกเดียว'] : ['Aging never resets', 'FOTON RO tracking', 'One-click reports']).map((x) => (
+                <span key={x} className="rounded-full border border-white/12 bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-white/80 backdrop-blur">{x}</span>
+              ))}
+            </div>
           </div>
           <p className="text-xs text-white/40">Asia/Bangkok · {new Date().getFullYear()}</p>
         </div>
@@ -63,16 +61,15 @@ export function LoginPage() {
       <div className="flex items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-[420px] animate-fade-up">
           <div className="mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-2 lg:hidden"><div className="grid size-9 place-items-center rounded-lg bg-navy text-white"><ShieldCheck className="size-5" /></div><span className="font-bold text-ink">FOTON Service Command</span></div>
+            <div className="flex items-center gap-2 lg:hidden"><div className="grid size-9 place-items-center rounded-xl bg-brand-grad text-white shadow-glow"><span className="font-black">F</span></div><span className="font-bold text-ink">FOTON Service Command</span></div>
             <button onClick={() => setLang(lang === 'th' ? 'en' : 'th')} className="ml-auto flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-ink-2 hover:bg-surface-2"><Globe2 className="size-4" />{lang === 'th' ? 'English' : 'ภาษาไทย'}</button>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-ink">{t('signIn')}</h2>
-          <p className="mt-1 text-sm text-ink-2">{mode === 'dealer' ? t('loginHelp') : t('regionalLogin')}</p>
+          <h2 className="text-[28px] font-bold tracking-tight text-ink">{t('signIn')}</h2>
 
-          <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-2 p-1" role="tablist">
+          <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl border border-line/70 bg-surface-2 p-1" role="tablist">
             {(['dealer', 'regional'] as const).map((m) => (
               <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErr(null); }}
-                className={clsx('flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition', mode === m ? 'bg-surface text-ink shadow-sm' : 'text-ink-2 hover:text-ink')}>
+                className={clsx('flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition', mode === m ? 'bg-midnight text-white shadow-lift dark:bg-brand' : 'text-ink-2 hover:text-ink')}>
                 {m === 'dealer' ? <Building2 className="size-4" /> : <ShieldCheck className="size-4" />}
                 {m === 'dealer' ? (lang === 'th' ? 'ศูนย์บริการ' : 'Dealer') : (lang === 'th' ? 'ภูมิภาค / ผู้ดูแล' : 'Regional / Admin')}
               </button>

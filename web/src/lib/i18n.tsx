@@ -47,6 +47,7 @@ const D = {
   navModelReview: ['ตรวจสอบรุ่นรถใหม่', 'Model Review'],
   navAdmin: ['ผู้ดูแลระบบ', 'Administration'],
   navDelays: ['สาเหตุความล่าช้า', 'Delay Analysis'],
+  collapse: ['ย่อเมนู', 'Collapse'],
   grpOverview: ['ภาพรวม', 'Overview'],
   grpWorkshop: ['งานศูนย์บริการ', 'Workshop'],
   grpCustomer: ['ลูกค้าและรถ', 'Customers & Vehicles'],

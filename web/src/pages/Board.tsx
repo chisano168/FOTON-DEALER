@@ -55,15 +55,15 @@ export default function Board() {
               return (
                 <section key={col} aria-label={L(STATUS, col)}
                   onDragOver={(e) => { if (droppable) { e.preventDefault(); setOver(col); } }} onDragLeave={() => setOver((o) => (o === col ? null : o))} onDrop={(e) => onDrop(e, col)}
-                  className={`flex w-[272px] shrink-0 flex-col rounded-xl border bg-surface-2/60 transition ${over === col ? 'border-brand ring-2 ring-brand/30' : droppable ? 'border-brand/40 border-dashed' : 'border-line'} ${dragging && !droppable && dragging.status !== col ? 'opacity-50' : ''}`}>
-                  <header className="flex items-center justify-between px-3 py-2.5">
-                    <h2 className="text-sm font-semibold">{L(STATUS, col)}</h2>
-                    <span className="rounded-full bg-surface px-2 text-xs font-semibold tabular text-ink-2">{items.length}</span>
+                  className={`flex w-[280px] shrink-0 flex-col rounded-2xl border bg-ink/[0.025] transition dark:bg-white/[0.02] ${over === col ? 'border-brand ring-4 ring-brand/15' : droppable ? 'border-brand/40 border-dashed' : 'border-transparent'} ${dragging && !droppable && dragging.status !== col ? 'opacity-50' : ''}`}>
+                  <header className="flex items-center justify-between px-3.5 pb-2 pt-3">
+                    <h2 className="text-[13px] font-semibold text-ink-2">{L(STATUS, col)}</h2>
+                    <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold tabular text-ink shadow-[0_1px_2px_rgb(11_19_36/0.06)]">{items.length}</span>
                   </header>
                   <div className="flex max-h-[calc(100vh-240px)] flex-col gap-2 overflow-y-auto px-2 pb-2">
                     {items.map((j) => (
                       <article key={j.id} draggable={canMove} onDragStart={() => setDragging(j)} onDragEnd={() => { setDragging(null); setOver(null); }}
-                        className={`rounded-lg border bg-surface p-2.5 shadow-sm transition hover:shadow ${j.vehicleDown ? 'border-crit/40' : 'border-line'} ${canMove ? 'cursor-grab active:cursor-grabbing' : ''}`}>
+                        className={`rounded-xl border bg-surface p-3 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift ${j.vehicleDown ? 'border-crit/40' : 'border-line/70'} ${canMove ? 'cursor-grab active:cursor-grabbing' : ''}`}>
                         <button className="block w-full text-left" onClick={() => nav(`/jobs/${j.id}`)}>
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-sm font-semibold text-brand">{j.jobNo}</p>
