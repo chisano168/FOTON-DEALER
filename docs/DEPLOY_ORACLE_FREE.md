@@ -92,7 +92,7 @@ Using your own domain instead (e.g. `service.yourcompany.co.th`): first create a
 ## Step 6: First login
 
 1. Open the address. The HTTPS certificate is issued automatically on the first visit, which may take 1–2 minutes.
-2. Choose **ภูมิภาค / ผู้ดูแล (Regional / Admin)**, log in as `admin` and set a new password.
+2. Choose **Regional / Admin** (Thai: ภูมิภาค / ผู้ดูแล), log in as `admin` and set a new password.
 3. Follow the **First configuration** list in [INSTALL.md](INSTALL.md#7-first-configuration-in-the-admin-panel): dealers and PINs, users, settings, model catalog sync.
 4. Take a backup (*Admin → Backups*), then run the restore test (Step 8).
 
