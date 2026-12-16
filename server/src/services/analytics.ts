@@ -4,7 +4,7 @@ import { agingDays, bkkDate, bkkEndOfDayExclusive, bkkStartOfDay, daysBetween, d
 import { getSettings } from './settings.js';
 
 /**
- * Period snapshot used by BOTH the Command Center and the reports, so numbers
+ * Period snapshot used by BOTH the Overview page and the reports, so numbers
  * always match. Every figure is derived from database records:
  * - workshop state "as of" the end of the period comes from job_status_history,
  *   delay start/resolve dates, parts delivery dates and closing dates;

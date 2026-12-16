@@ -12,7 +12,7 @@ Everything runs on free, open-source software, on one server you control. There 
 
 | Area | Highlights |
 |---|---|
-| **Regional Command Center** | Live KPIs with drill-down, vehicle aging bands, delay root causes, a rule-based Daily Management Briefing with traceable references, a Management Action Center, and customizable dashboard widgets |
+| **Regional Overview** | Live KPIs with drill-down, vehicle aging bands, delay root causes, a rule-based Daily Management Briefing with traceable references, a Management Action Center, and customizable dashboard widgets |
 | **Dealer Workspace** | 4-step vehicle reception, job detail, a Kanban board, diagnosis, repair tasks, delay reasons, QC and road test, delivery |
 | **Vehicle aging** | Counted in calendar days (Asia/Bangkok) from the original reception date; never reset. Configurable bands, alert on day 7 |
 | **Parts** | FOTON RO numbers come only from FOTON and are never generated. They are kept separate from the Dealer PO. Multiple ROs per job, partial deliveries, lead time from actual dates |

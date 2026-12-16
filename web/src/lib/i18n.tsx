@@ -24,7 +24,7 @@ const D = {
   mustChangePassword: ['กรุณาตั้งรหัสผ่านใหม่ก่อนใช้งาน', 'Please set a new password before continuing'],
   passwordRule: ['อย่างน้อย 10 ตัวอักษร มีทั้งตัวอักษรและตัวเลข', 'At least 10 characters with letters and digits'],
   // nav
-  navCommand: ['ศูนย์บัญชาการ', 'Command Center'],
+  navCommand: ['ภาพรวม', 'Overview'],
   navDashboard: ['ภาพรวมศูนย์', 'Dealer Overview'],
   navJobs: ['งานซ่อม', 'Service Jobs'],
   navNewJob: ['รับรถเข้าซ่อม', 'Receive Vehicle'],
