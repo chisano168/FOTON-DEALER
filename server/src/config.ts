@@ -11,6 +11,8 @@ export const config = {
   isProd: process.env.NODE_ENV === 'production',
   isTest: process.env.NODE_ENV === 'test',
   port: Number(process.env.PORT ?? 8080),
+  /** Listen address. 0.0.0.0 for LAN use; 127.0.0.1 when a reverse proxy on the same host is the only way in. */
+  host: process.env.HOST || '0.0.0.0',
   cookieSecure: bool(process.env.COOKIE_SECURE, false),
   trustProxy: process.env.TRUST_PROXY ?? 'false',
   sessionHours: Number(process.env.SESSION_HOURS ?? 12),

@@ -43,6 +43,7 @@ For a full installation, see **[docs/INSTALL.md](docs/INSTALL.md)**.
 | Document | Audience |
 |---|---|
 | [INSTALL.md](docs/INSTALL.md) | IT / installer |
+| [DEPLOY_ORACLE_FREE.md](docs/DEPLOY_ORACLE_FREE.md) | **Recommended:** free 24/7 cloud server, one-command install |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | IT: LAN, remote access, HTTPS, service startup |
 | [BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md) | IT / administrator |
 | [ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) | System and regional administrators |

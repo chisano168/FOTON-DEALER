@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> **Easiest option:** a free Oracle Cloud server with a one-command installer. See [DEPLOY_ORACLE_FREE.md](DEPLOY_ORACLE_FREE.md). This page covers on-premises and custom setups.
+
 One Node.js process serves both the web application and the API on a single port (default **8080**). PostgreSQL listens only on the local machine.
 
 ```
