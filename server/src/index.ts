@@ -13,7 +13,7 @@ async function main() {
   }
   setPermissionMatrix(await prisma.rolePermission.findMany());
   const app = createApp();
-  app.listen(config.port, config.host, () => console.log(`FOTON SERVICE COMMAND listening on ${config.host}:${config.port} (${config.env})`));
+  app.listen(config.port, config.host, () => console.log(`PITWALL listening on ${config.host}:${config.port} (${config.env})`));
   if (config.schedulerEnabled) await startScheduler();
 }
 

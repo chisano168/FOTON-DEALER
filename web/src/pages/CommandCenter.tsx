@@ -321,40 +321,44 @@ export default function CommandCenter() {
   return (
     <div>
       {/* ───── Hero ───── */}
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-premium p-5 shadow-lift hairline-top sm:p-7 animate-fade-up">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand/30 blur-3xl" />
+      <section className="clip-cut relative mb-6 overflow-hidden rounded-md bg-premium p-5 sm:p-7 animate-fade-up">
+        <div aria-hidden className="kerb absolute inset-x-0 bottom-0 h-[3px] opacity-80" />
+        <div aria-hidden className="pointer-events-none absolute -right-10 top-8 h-[3px] w-1/2 -rotate-[8deg] bg-gradient-to-l from-brand to-transparent" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-white/55">
-              <span className={clsx('size-2 rounded-full', s?.period.isCurrent ? 'bg-emerald-400 shadow-[0_0_0_4px_rgb(52_211_153/0.18)]' : 'bg-white/40')} />
-              {s ? <>{s.period.isCurrent ? (th ? 'สด' : 'Live') : (th ? 'ย้อนหลัง' : 'Historical')} · {fmtDateTime(s.period.asOf, lang)}</> : '…'}
+            <div className="flex items-center gap-2.5 text-xs font-medium text-white/55">
+              <span className={clsx('inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em]', s?.period.isCurrent ? 'bg-brand text-white' : 'bg-white/10 text-white/70')}>
+                <span className={clsx('size-1.5 rounded-full', s?.period.isCurrent ? 'animate-live bg-white' : 'bg-white/50')} />
+                {s?.period.isCurrent ? (th ? 'สด' : 'Live') : (th ? 'ย้อนหลัง' : 'Historical')}
+              </span>
+              {s ? fmtDateTime(s.period.asOf, lang) : '…'}
             </div>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-[30px]">{title}</h1>
+            <h1 className="font-display mt-2 text-[26px] font-extrabold uppercase leading-none text-white sm:text-[34px]">{title}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 no-print">
             {can('briefing.view') && (
-              <button onClick={() => nav('/briefing')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/[0.13]">
+              <button onClick={() => nav('/briefing')} className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/[0.07] px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/[0.13]">
                 <Sparkles className="size-4 text-brand-2" />{t('navBriefing')}
               </button>
             )}
             {can('report.generate') && <GenerateReportButton period={period} dealerId={dealerId} />}
           </div>
         </div>
-        <div className="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/[0.08] sm:grid-cols-4">
+        <div className="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-white/[0.08] sm:grid-cols-4">
           {hero.map((x) => {
             const v = k[x.key];
             const d = s ? delta(s, x.key) : null;
             const good = d !== null && d !== 0 && (x.key === 'delivered' || x.key === 'newJobs' ? d > 0 : d < 0);
             return (
               <button key={x.key} disabled={!s || !x.rows} onClick={() => s && x.rows && doDrill(x.label, x.rows(s))}
-                className="group bg-[#0b142b]/80 p-4 text-left transition enabled:hover:bg-[#0f1b38] sm:p-5">
-                <p className="text-[13px] font-medium text-white/55">{heroLabel[x.key]}</p>
+                className="group bg-[#0c0d11]/80 p-4 text-left transition enabled:hover:bg-[#17181e] sm:p-5">
+                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55"><span aria-hidden className="h-3 w-[3px] -skew-x-[14deg] bg-brand" />{heroLabel[x.key]}</p>
                 <div className="mt-2 flex items-end gap-2">
-                  <span className="text-[34px] font-bold leading-none tracking-tight text-white tabular sm:text-[40px]">
+                  <span className="font-display text-[36px] font-bold leading-none text-white sm:text-[44px]">
                     {!s ? '—' : v === null || v === undefined ? <span className="text-base text-white/40">{t('insufficient')}</span> : num(v as number, 1)}
                   </span>
                   {d !== null && d !== 0 && (
-                    <span className={clsx('mb-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular', good ? 'bg-emerald-400/15 text-emerald-300' : 'bg-rose-400/15 text-rose-300')}>
+                    <span className={clsx('mb-1 rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold tabular', good ? 'bg-emerald-400/15 text-emerald-300' : 'bg-rose-400/15 text-rose-300')}>
                       {d > 0 ? '▲' : '▼'} {Math.abs(Math.round(d * 10) / 10)}
                     </span>
                   )}

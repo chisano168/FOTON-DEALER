@@ -1,6 +1,6 @@
-# FOTON SERVICE COMMAND
+# PITWALL Aftersales Command
 
-**Regional Aftersales Intelligence & Workshop Management Platform**
+**Regional Aftersales Intelligence & Workshop Management for the FOTON dealer network**
 
 A self-hosted web platform that gives a regional aftersales team one live, accurate view of every dealer workshop, and gives each dealer a simple workspace for running its own. It covers vehicle reception, repair, parts and FOTON RO tracking, quality control, delivery and customer follow-up.
 
@@ -21,7 +21,7 @@ Everything runs on free, open-source software, on one server you control. There 
 | **Reports** | Daily, weekly and monthly reports in PDF, XLSX (12 sheets) and CSV, in Thai and English. Historical reports use the data as it was on that date |
 | **Official model master** | Synchronized from cpfoton.co.th with preview and admin approval; "model not listed" goes to a review queue; reporting is standardized by model ID |
 | **Security** | 10 roles with a configurable permission matrix, enforced on the server. Dealer PIN plus personal login, Argon2id hashing, HttpOnly session cookies, CSRF protection, rate limiting, PostgreSQL Row-Level Security, and an append-only audit log |
-| **Operations** | Scheduled backups with a tested restore procedure, admin panel, PWA shell, light/dark mode, Thai (default) and English |
+| **Operations** | Scheduled backups with a tested restore procedure, admin panel, PWA shell, light/dark mode, English (default) and Thai |
 
 ## Technology
 

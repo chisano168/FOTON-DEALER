@@ -1,6 +1,6 @@
 # Dealer User Guide
 
-For dealer staff: service advisors, supervisors, technicians, parts and warranty officers, and managers. The screens are in Thai by default, so Thai labels are shown in *(italics)*. Switch to English in your profile menu (top right).
+For dealer staff: service advisors, supervisors, technicians, parts and warranty officers, and managers. The screens are in English by default; Thai equivalents of key labels are shown in *(italics)*. Switch to Thai in your profile menu (top right) — the choice is saved to your account.
 
 You need only a web browser (Chrome, Edge or Safari) on a PC, tablet or phone. Ask your manager for the system address.
 

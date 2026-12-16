@@ -84,7 +84,7 @@ const genSchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
   dealerIds: z.union([z.literal('ALL'), z.array(z.string().uuid()).min(1)]).default('ALL'),
-  language: z.enum(['th', 'en']).default('th'),
+  language: z.enum(['th', 'en']).default('en'),
   format: z.enum(['PDF', 'XLSX', 'CSV']).default('PDF'),
 });
 

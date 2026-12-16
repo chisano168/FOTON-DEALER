@@ -10,7 +10,7 @@ import { BAND_LABEL, bandOf, type Band, type Thresholds } from '../lib/format';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'subtle';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-grad text-brand-ink shadow-glow hairline-top hover:brightness-[1.07] hover:-translate-y-px',
-  secondary: 'bg-surface text-ink border border-line shadow-[0_1px_2px_rgb(11_19_36/0.05)] hover:bg-surface-2 hover:border-ink-3/40',
+  secondary: 'bg-surface text-ink border border-line shadow-[0_1px_2px_rgb(12_13_17/0.05)] hover:bg-surface-2 hover:border-ink-3/40',
   ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
   danger: 'bg-crit text-white shadow-[0_8px_20px_-8px_var(--crit)] hover:brightness-110',
   subtle: 'bg-brand/10 text-brand hover:bg-brand/15',
@@ -40,6 +40,7 @@ export function Card({ className, children, title, actions, subtitle, pad = true
       {(title || actions) && (
         <header className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
           <div className="flex min-w-0 items-center gap-1.5">
+            <span aria-hidden className="mr-1 h-3.5 w-[3px] shrink-0 -skew-x-[14deg] rounded-[1px] bg-brand" />
             <h3 className="truncate text-[15px] font-semibold text-ink">{title}</h3>
             {subtitle && <InfoTip text={subtitle} />}
           </div>
@@ -55,10 +56,10 @@ export function PageHeader({ title, subtitle, actions, icon }: { title: ReactNod
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 animate-fade">
       <div className="flex min-w-0 items-center gap-3.5">
-        {icon && <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-grad text-white shadow-glow hairline-top [&_svg]:size-5">{icon}</div>}
+        {icon && <div className="clip-cut-sm grid size-11 shrink-0 place-items-center bg-premium text-brand-2 [&_svg]:size-5">{icon}</div>}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-[22px] font-bold tracking-tight text-ink sm:text-[26px]">{title}</h1>
+            <h1 className="font-display text-[22px] font-bold uppercase leading-tight text-ink sm:text-[26px]">{title}</h1>
             {subtitle && !isShort(subtitle) && <InfoTip text={subtitle} />}
           </div>
           {subtitle && isShort(subtitle) && <p className="text-[13px] text-ink-3">{subtitle}</p>}
@@ -118,7 +119,7 @@ export function Checkbox({ label, checked, onChange, disabled }: { label: ReactN
 type Tone = 'neutral' | 'brand' | 'ok' | 'warn' | 'serious' | 'crit' | 'info';
 const TONES: Record<Tone, string> = {
   neutral: 'bg-ink/[0.05] text-ink-2',
-  brand: 'bg-brand/10 text-brand',
+  brand: 'bg-ink/[0.07] text-ink',
   ok: 'bg-ok/10 text-ok',
   warn: 'bg-warn/12 text-warn',
   serious: 'bg-serious/12 text-serious',
@@ -222,7 +223,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-[#050914]/55 backdrop-blur-sm animate-fade" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#08080b]/60 backdrop-blur-sm animate-fade" onClick={onClose} />
       <div ref={ref} className={clsx('relative flex max-h-[92vh] w-full flex-col rounded-t-3xl border border-line bg-surface shadow-lift animate-fade-up sm:rounded-3xl',
         size === 'sm' && 'sm:max-w-md', size === 'md' && 'sm:max-w-xl', size === 'lg' && 'sm:max-w-3xl', size === 'xl' && 'sm:max-w-5xl')}>
         <header className="flex items-center justify-between gap-3 px-6 pb-2 pt-5">
@@ -240,11 +241,11 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
 /* ───────── Tabs ───────── */
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="scroll-thin mb-5 flex w-full gap-1 overflow-x-auto rounded-2xl border border-line/70 bg-surface/70 p-1 shadow-[0_1px_2px_rgb(11_19_36/0.04)] backdrop-blur sm:w-fit" role="tablist">
+    <div className="scroll-thin mb-5 flex w-full gap-1 overflow-x-auto rounded-xl border border-line/70 bg-surface/70 p-1 px-2 shadow-[0_1px_2px_rgb(12_13_17/0.04)] backdrop-blur sm:w-fit" role="tablist">
       {tabs.map((tb) => (
         <button key={tb.key} role="tab" aria-selected={value === tb.key} onClick={() => onChange(tb.key)}
-          className={clsx('relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-all',
-            value === tb.key ? 'bg-midnight text-white shadow-lift dark:bg-brand' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
+          className={clsx('relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-all',
+            value === tb.key ? 'skew-plate text-white' : 'text-ink-2 hover:text-ink')}>
           {tb.label}
           {tb.count !== undefined && tb.count > 0 && <span className={clsx('rounded-full px-1.5 text-xs tabular', value === tb.key ? 'bg-white/15 text-white' : 'bg-ink/[0.06] text-ink-2')}>{tb.count}</span>}
         </button>
@@ -255,9 +256,9 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: { key: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="inline-flex rounded-xl border border-line/70 bg-surface-2 p-1">
+    <div className="inline-flex rounded-lg border border-line/70 bg-surface-2 p-1 px-1.5">
       {options.map((o) => (
-        <button key={o.key} onClick={() => onChange(o.key)} className={clsx('rounded-lg px-3 py-1.5 text-[13px] font-semibold transition', value === o.key ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink')}>{o.label}</button>
+        <button key={o.key} onClick={() => onChange(o.key)} className={clsx('px-3 py-1.5 text-[13px] font-semibold transition', value === o.key ? 'skew-plate text-white' : 'text-ink-2 hover:text-ink')}>{o.label}</button>
       ))}
     </div>
   );
@@ -316,10 +317,10 @@ export function Kpi({ label, value, sub, delta, goodWhenDown, tone, icon, onClic
         onClick && 'hover:-translate-y-0.5 hover:shadow-lift')}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-medium leading-tight text-ink-2">{label}</span>
-        {icon && <span className={clsx('grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:size-[18px]', tone === 'crit' ? 'bg-crit/10 text-crit' : tone === 'warn' ? 'bg-warn/12 text-warn' : tone === 'serious' ? 'bg-serious/12 text-serious' : tone === 'ok' ? 'bg-ok/10 text-ok' : 'bg-brand/10 text-brand')}>{icon}</span>}
+        {icon && <span className={clsx('grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:size-[18px]', tone === 'crit' ? 'bg-crit/10 text-crit' : tone === 'warn' ? 'bg-warn/12 text-warn' : tone === 'serious' ? 'bg-serious/12 text-serious' : tone === 'ok' ? 'bg-ok/10 text-ok' : 'bg-ink/[0.06] text-ink-2')}>{icon}</span>}
       </div>
       <div className="mt-3 flex items-end justify-between gap-2">
-        <span className={clsx('text-[32px] font-bold leading-none tracking-tight tabular', tone === 'crit' ? 'text-crit' : 'text-ink')}>{value}</span>
+        <span className={clsx('font-display text-[34px] font-bold leading-none', tone === 'crit' ? 'text-crit' : 'text-ink')}>{value}</span>
         {hasDelta && (
           <span className={clsx('text-xs font-semibold tabular', good ? 'text-ok' : 'text-crit')} title={t('vsPrevious')}>
             {delta! > 0 ? '▲' : '▼'} {Math.abs(delta!)}

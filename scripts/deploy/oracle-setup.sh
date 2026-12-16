@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FOTON SERVICE COMMAND — one-command installer for a fresh Ubuntu server
+# PITWALL Aftersales Command — one-command installer for a fresh Ubuntu server
 # (Oracle Cloud Always Free, Ampere A1 or AMD; also works on any Ubuntu 22.04/24.04 VPS).
 #
 # What it does: installs Node.js 22, PostgreSQL and Caddy (automatic HTTPS), creates a
@@ -148,7 +148,7 @@ fi
 say "Starting services"
 cat > /etc/systemd/system/foton-service.service <<EOF
 [Unit]
-Description=FOTON SERVICE COMMAND
+Description=PITWALL Aftersales Command
 After=network-online.target postgresql.service
 Wants=network-online.target
 
@@ -193,7 +193,7 @@ ok "HTTPS address: https://$DOMAIN"
 
 # ───────── Done ─────────
 printf '\n\033[1;32m%s\033[0m\n' "════════════════════════════════════════════════════════════"
-printf '\033[1;32m  FOTON SERVICE COMMAND is installed\033[0m\n'
+printf '\033[1;32m  PITWALL Aftersales Command is installed\033[0m\n'
 printf '  Open:      https://%s\n' "$DOMAIN"
 if [ "${NEW_ADMIN:-0}" = "1" ]; then
   printf '  Login:     choose "Regional / Admin"\n'

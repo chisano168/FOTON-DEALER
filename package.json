@@ -2,7 +2,7 @@
   "name": "foton-service-command",
   "private": true,
   "version": "1.0.0",
-  "description": "FOTON SERVICE COMMAND — Regional Aftersales Intelligence & Workshop Management Platform",
+  "description": "PITWALL Aftersales Command — Regional Aftersales Intelligence & Workshop Management Platform",
   "workspaces": ["server", "web"],
   "scripts": {
     "dev": "npm run dev -w server & npm run dev -w web",

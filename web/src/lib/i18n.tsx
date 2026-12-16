@@ -4,7 +4,7 @@ export type Lang = 'th' | 'en';
 
 /** [Thai, English] — Thai is the default language. */
 const D = {
-  appName: ['FOTON Service Command', 'FOTON Service Command'],
+  appName: ['PITWALL', 'PITWALL'],
   appTagline: ['ระบบบริหารงานบริการหลังการขายระดับภูมิภาค', 'Regional Aftersales Intelligence & Workshop Management'],
   // auth
   signIn: ['เข้าสู่ระบบ', 'Sign in'],
@@ -289,7 +289,7 @@ interface I18n {
 const Ctx = createContext<I18n | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('fsc.lang') === 'en' ? 'en' : 'th'));
+  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('fsc.lang') === 'th' ? 'th' : 'en'));
   const value = useMemo<I18n>(() => {
     const i = lang === 'th' ? 0 : 1;
     return {

@@ -254,7 +254,7 @@ model User {
   dealerId       String?
   serviceCenterId String?
   active         Boolean   @default(true)
-  language       String    @default("th")
+  language       String    @default("en")
   theme          String    @default("light")
   skills         String[]  @default([])
   dailyCapacityHours Float?
@@ -1047,7 +1047,7 @@ model Report {
   periodStart   String // YYYY-MM-DD (Asia/Bangkok)
   periodEnd     String
   dealerIds     String[]
-  language      String       @default("th")
+  language      String       @default("en")
   format        ReportFormat
   status        ReportStatus @default(PENDING)
   filePath      String?

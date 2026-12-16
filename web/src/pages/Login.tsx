@@ -7,6 +7,7 @@ import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { Button, Field, Input, Notice, Select, errorText, useToast } from '../components/ui';
+import { Logo } from '../components/Logo';
 
 export function LoginPage() {
   const { t, lang, setLang, pick } = useI18n();
@@ -42,15 +43,22 @@ export function LoginPage() {
   return (
     <div className="relative grid min-h-full lg:grid-cols-[1.1fr_1fr]">
       <div className="relative hidden overflow-hidden bg-premium lg:block">
-        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '22px 22px' }} />
-        <div className="absolute -bottom-40 -left-40 size-[560px] rounded-full bg-brand/30 blur-3xl" /><div className="absolute -right-32 top-20 size-[380px] rounded-full bg-brand-2/15 blur-3xl" />
+        <div aria-hidden className="kerb absolute inset-x-0 top-0 h-1" />
+        <div aria-hidden className="bg-checker absolute -right-10 bottom-0 h-56 w-[60%] [mask-image:linear-gradient(to_top_left,black,transparent_70%)]" />
+        <div aria-hidden className="absolute -left-20 top-[46%] h-[180px] w-[140%] -rotate-[8deg] bg-gradient-to-r from-transparent via-brand/25 to-transparent blur-2xl" />
+        <div aria-hidden className="absolute -right-24 top-24 h-[3px] w-[70%] -rotate-[8deg] bg-gradient-to-l from-brand to-transparent" />
+        <div aria-hidden className="absolute -right-24 top-[118px] h-px w-[50%] -rotate-[8deg] bg-gradient-to-l from-white/40 to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <div className="flex items-center gap-3"><div className="grid size-11 place-items-center rounded-xl bg-brand-grad shadow-glow hairline-top"><span className="text-xl font-black tracking-tighter">F</span></div><span className="text-lg font-bold">FOTON <span className="font-medium text-white/55">Service Command</span></span></div>
-          <div className="max-w-lg animate-fade-up">
-            <h1 className="text-[44px] font-bold leading-[1.15] tracking-tight">{lang === 'th' ? <>ทุกคันในศูนย์<br /><span className="text-brand-grad">อยู่ในสายตา</span></> : <>Every vehicle.<br /><span className="text-brand-grad">In view.</span></>}</h1>
-            <div className="mt-10 flex flex-wrap gap-2.5">
-              {(lang === 'th' ? ['อายุงานไม่รีเซ็ต', 'ติดตาม FOTON RO', 'รายงานคลิกเดียว'] : ['Aging never resets', 'FOTON RO tracking', 'One-click reports']).map((x) => (
-                <span key={x} className="rounded-full border border-white/12 bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-white/80 backdrop-blur">{x}</span>
+          <Logo className="[&_svg]:size-12" />
+          <div className="max-w-xl animate-fade-up">
+            <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/50"><span className="size-1.5 animate-live rounded-full bg-brand" />{lang === 'th' ? 'ศูนย์บัญชาการงานบริการหลังการขาย' : 'Aftersales command for the FOTON network'}</p>
+            <h1 className="font-display text-[54px] font-extrabold uppercase leading-[0.98]">{lang === 'th' ? <>บริหารศูนย์บริการ<br /><span className="text-brand-grad">แม่นยำแบบทีมแข่ง</span></> : <>Run your workshop<br /><span className="text-brand-grad">like a race team.</span></>}</h1>
+            <div className="mt-10 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10">
+              {(lang === 'th' ? [['S1', 'รับรถ'], ['S2', 'ซ่อม & อะไหล่'], ['S3', 'ส่งมอบ']] : [['S1', 'Reception'], ['S2', 'Repair & parts'], ['S3', 'Delivery']]).map(([k, v], i) => (
+                <div key={k} className="bg-[#0c0d11]/80 px-4 py-3 backdrop-blur">
+                  <p className={clsx('font-display text-xs font-bold', i === 2 ? 'text-brand-2' : 'text-white/45')}>{k}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-white/85">{v}</p>
+                </div>
               ))}
             </div>
           </div>
@@ -61,15 +69,15 @@ export function LoginPage() {
       <div className="flex items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-[420px] animate-fade-up">
           <div className="mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-2 lg:hidden"><div className="grid size-9 place-items-center rounded-xl bg-brand-grad text-white shadow-glow"><span className="font-black">F</span></div><span className="font-bold text-ink">FOTON Service Command</span></div>
+            <Logo tone="dark" className="lg:hidden [&_svg]:size-9" />
             <button onClick={() => setLang(lang === 'th' ? 'en' : 'th')} className="ml-auto flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-ink-2 hover:bg-surface-2"><Globe2 className="size-4" />{lang === 'th' ? 'English' : 'ภาษาไทย'}</button>
           </div>
-          <h2 className="text-[28px] font-bold tracking-tight text-ink">{t('signIn')}</h2>
+          <h2 className="font-display text-[30px] font-bold uppercase text-ink">{t('signIn')}</h2>
 
-          <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl border border-line/70 bg-surface-2 p-1" role="tablist">
+          <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-line/70 bg-surface-2 p-1 px-2" role="tablist">
             {(['dealer', 'regional'] as const).map((m) => (
               <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErr(null); }}
-                className={clsx('flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition', mode === m ? 'bg-midnight text-white shadow-lift dark:bg-brand' : 'text-ink-2 hover:text-ink')}>
+                className={clsx('flex items-center justify-center gap-2 py-2.5 text-sm font-semibold transition', mode === m ? 'skew-plate text-white' : 'text-ink-2 hover:text-ink')}>
                 {m === 'dealer' ? <Building2 className="size-4" /> : <ShieldCheck className="size-4" />}
                 {m === 'dealer' ? (lang === 'th' ? 'ศูนย์บริการ' : 'Dealer') : (lang === 'th' ? 'ภูมิภาค / ผู้ดูแล' : 'Regional / Admin')}
               </button>

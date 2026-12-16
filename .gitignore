@@ -10,3 +10,4 @@ coverage/
 .DS_Store
 server/storage-test/
 server/backups-test/
+*.tsbuildinfo

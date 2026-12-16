@@ -13,7 +13,7 @@ function fontPath(name: string) {
   return candidates.find((p) => fs.existsSync(p)) ?? candidates[0];
 }
 
-const C = { graphite: '#1c1f24', ink: '#111418', grey: '#6b7280', line: '#d9dde3', soft: '#f3f5f8', blue: '#1d5fd1', red: '#c8352b', amber: '#b7791f', green: '#2f855a' };
+const C = { graphite: '#0c0d11', ink: '#111418', grey: '#6b7280', line: '#d9dde3', soft: '#f3f5f8', blue: '#1d5fd1', red: '#c8352b', amber: '#b7791f', green: '#2f855a' };
 
 export interface ReportInput {
   type: string;
@@ -30,7 +30,7 @@ const d = (x: Date | string | null | undefined) => (x ? (typeof x === 'string' ?
 
 export function renderPdf(input: ReportInput): Promise<Buffer> {
   const { lang, snapshot: s } = input;
-  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margins: { top: 54, bottom: 46, left: 40, right: 40 }, bufferPages: true, info: { Title: `${lbl(input.type, lang)} ${s.period.from}`, Author: input.organization, Creator: 'FOTON SERVICE COMMAND' } });
+  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margins: { top: 54, bottom: 46, left: 40, right: 40 }, bufferPages: true, info: { Title: `${lbl(input.type, lang)} ${s.period.from}`, Author: input.organization, Creator: 'PITWALL Aftersales Command' } });
   doc.registerFont('R', fontPath('Sarabun-Regular.ttf'));
   doc.registerFont('B', fontPath('Sarabun-Bold.ttf'));
   doc.registerFont('S', fontPath('Sarabun-SemiBold.ttf'));
@@ -44,7 +44,7 @@ export function renderPdf(input: ReportInput): Promise<Buffer> {
     ensure(60);
     doc.moveDown(0.6);
     const y = doc.y;
-    doc.rect(40, y, 4, 16).fill(C.blue);
+    doc.rect(40, y, 4, 16).fill('#e3132c');
     doc.fillColor(C.ink).font('B').fontSize(13).text(text, 50, y - 1, { width: W - 10 });
     doc.moveDown(0.3);
   };
@@ -99,7 +99,15 @@ export function renderPdf(input: ReportInput): Promise<Buffer> {
 
   // ── Cover / header
   doc.rect(0, 0, doc.page.width, 92).fill(C.graphite);
-  doc.fillColor('#ffffff').font('B').fontSize(22).text('FOTON', 40, 22, { continued: true }).font('R').fillColor('#9fb7e6').text('  SERVICE COMMAND');
+  doc.rect(0, 89, doc.page.width, 3).fill('#e3132c');
+  // PITWALL mark: slanted chamfered "P" with speed streaks (same geometry as the web logo)
+  doc.save().translate(36, 12).scale(0.6).transform(1, 0, -0.249, 1, 9, 0);
+  doc.rect(6, 20, 12, 4).rect(1, 28, 17, 4).rect(9, 36, 9, 4).fill('#ffffff');
+  doc.path('M22 12 H44 L50 18 V30 L44 36 H30 V52 H22 Z M30 19 H41 L43 21 V27 L41 29 H30 Z').fill('#e3132c', 'even-odd');
+  doc.restore();
+  doc.fillColor('#ffffff').font('B').fontSize(20).text('PITWALL', 78, 18, { characterSpacing: 1.5, lineBreak: false });
+  const markW = doc.widthOfString('PITWALL', { characterSpacing: 1.5 });
+  doc.font('R').fontSize(8).fillColor('#a6a8b2').text('AFTERSALES COMMAND', 78 + markW + 12, 27, { characterSpacing: 2, lineBreak: false });
   doc.fillColor('#ffffff').font('S').fontSize(13).text(`${lbl(input.type, lang)} — ${lbl('reportTitle', lang)}`, 40, 54);
   doc.fillColor('#c9d2df').font('R').fontSize(9)
     .text(`${lbl('period', lang)}: ${s.period.from}${s.period.to !== s.period.from ? ` – ${s.period.to}` : ''}   ·   ${lbl('asOf', lang)}: ${fmtDateTime(s.period.asOf)} (Asia/Bangkok)   ·   ${lbl('generated', lang)}: ${fmtDateTime(s.period.generatedAt)}   ·   ${lbl('scope', lang)}: ${input.scopeLabel}`, 40, 74, { width: W });
@@ -110,10 +118,11 @@ export function renderPdf(input: ReportInput): Promise<Buffer> {
   const k = s.kpis as Record<string, number | null>;
   const kpiKeys = ['totalInWorkshop', 'newJobs', 'completedJobs', 'delivered', 'carriedForward', 'over7', 'over14', 'over30', 'critical', 'partsWaiting', 'warrantyPending', 'factorySupportPending', 'overdueFollowUps', 'repeatRepairs', 'avgTurnaroundDays'];
   const per = 5, cw = W / per;
+  let rowY = doc.y;
   kpiKeys.forEach((key, i) => {
-    if (i % per === 0) ensure(48);
+    if (i % per === 0) { ensure(48); rowY = doc.y; }
     const x = 40 + (i % per) * cw;
-    const y = doc.y;
+    const y = rowY;
     doc.roundedRect(x + 2, y, cw - 4, 40, 4).fillAndStroke('#ffffff', C.line);
     const val = k[key];
     const color = ['over14', 'over30', 'critical'].includes(key) && (val ?? 0) > 0 ? C.red : key === 'over7' && (val ?? 0) > 0 ? C.amber : C.ink;

@@ -28,12 +28,12 @@ export function PeriodFilter({ value, onChange }: { value: Period; onChange: (p:
   const seg = 'rounded-lg px-3 py-1.5 text-[13px] font-semibold transition';
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex flex-wrap rounded-xl border border-line/70 bg-surface/80 p-1 shadow-[0_1px_2px_rgb(11_19_36/0.04)] backdrop-blur">
+      <div className="inline-flex flex-wrap rounded-lg border border-line/70 bg-surface/80 p-1 px-2 shadow-[0_1px_2px_rgb(11_19_36/0.04)] backdrop-blur">
         {presets.map(([k, l]) => (
           <button key={k} onClick={() => { setCustom(false); onChange(presetPeriod(k)); }}
-            className={clsx(seg, value.preset === k && !custom ? 'bg-midnight text-white shadow-lift dark:bg-brand' : 'text-ink-2 hover:text-ink')}>{l}</button>
+            className={clsx(seg, value.preset === k && !custom ? 'skew-plate text-white' : 'text-ink-2 hover:text-ink')}>{l}</button>
         ))}
-        <button onClick={() => setCustom(true)} className={clsx(seg, 'flex items-center gap-1.5', custom ? 'bg-midnight text-white shadow-lift dark:bg-brand' : 'text-ink-2 hover:text-ink')}>
+        <button onClick={() => setCustom(true)} className={clsx(seg, 'flex items-center gap-1.5', custom ? 'skew-plate text-white' : 'text-ink-2 hover:text-ink')}>
           <CalendarDays className="size-3.5" />{lang === 'th' ? 'กำหนดเอง' : 'Custom'}
         </button>
       </div>

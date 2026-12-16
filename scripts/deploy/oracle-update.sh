@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FOTON SERVICE COMMAND — update an installation made by oracle-setup.sh.
+# PITWALL Aftersales Command — update an installation made by oracle-setup.sh.
 # Takes a database backup first, then pulls the latest code, rebuilds, migrates and restarts.
 #   sudo bash /opt/foton-service/scripts/deploy/oracle-update.sh
 set -euo pipefail

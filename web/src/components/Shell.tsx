@@ -13,6 +13,7 @@ import { useI18n, ROLES, type Key } from '../lib/i18n';
 import { relTime } from '../lib/format';
 import { Badge, Button, Checkbox, Modal, useDebounced } from './ui';
 import { ChangePasswordForm } from '../pages/Login';
+import { Logo, LogoMark } from './Logo';
 
 interface NavItem { to: string; label: Key; icon: ReactNode; perm?: string; regional?: boolean; dealerOnly?: boolean; end?: boolean }
 interface NavGroup { label: Key; items: NavItem[] }
@@ -79,7 +80,7 @@ function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed
     <nav className="scroll-thin flex-1 overflow-y-auto px-3 pb-6" aria-label="main">
       {can('job.create') && (
         <NavLink to="/jobs/new" onClick={onNavigate} title={t('navNewJob')}
-          className={clsx('mb-4 mt-1 flex items-center justify-center gap-2 rounded-xl bg-brand-grad font-semibold text-white shadow-glow hairline-top transition hover:brightness-110', collapsed ? 'size-11 mx-auto' : 'h-11 px-4 text-sm')}>
+          className={clsx('clip-cut-sm mb-4 mt-1 flex items-center justify-center gap-2 bg-brand-grad font-display font-bold uppercase text-white transition hover:brightness-110', collapsed ? 'size-11 mx-auto' : 'h-11 px-4 text-[13px] tracking-wide')}>
           <Plus className="size-[18px]" />{!collapsed && t('navNewJob')}
         </NavLink>
       )}
@@ -90,7 +91,7 @@ function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed
         return (
           <div key={g.label} className="mt-3 first:mt-0">
             {!collapsed && (
-              <button onClick={() => toggle(g.label)} className="mb-1 flex w-full items-center gap-1 rounded-md px-3 py-1 text-[12px] font-medium text-white/35 hover:text-white/60">
+              <button onClick={() => toggle(g.label)} className="mb-1 flex w-full items-center gap-1 rounded-md px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/35 hover:text-white/60">
                 {t(g.label)}<ChevronRight className={clsx('ml-auto size-3.5 transition-transform', open && 'rotate-90')} />
               </button>
             )}
@@ -100,9 +101,9 @@ function Sidebar({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed
                 <NavLink key={it.to} to={it.to} end={it.end} onClick={onNavigate} title={collapsed ? label(it) : undefined}
                   className={({ isActive: a }) => clsx('group relative mb-0.5 flex items-center gap-3 rounded-xl text-[14px] font-medium transition-all',
                     collapsed ? 'mx-auto size-11 justify-center' : 'px-3 py-2',
-                    a ? 'bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]' : 'text-white/60 hover:bg-white/[0.05] hover:text-white')}>
+                    a ? 'bg-gradient-to-r from-white/[0.10] to-white/[0.02] text-white' : 'text-white/60 hover:bg-white/[0.05] hover:text-white')}>
                   {({ isActive: a }) => (<>
-                    {a && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-grad" />}
+                    {a && <span className="absolute left-1 top-1/2 h-5 w-[4px] -translate-y-1/2 -skew-x-[14deg] rounded-[1px] bg-brand shadow-[0_0_12px_var(--brand)]" />}
                     <span className={clsx('transition-colors', a ? 'text-brand-2' : '')}>{it.icon}</span>
                     {!collapsed && <span className="flex-1 truncate">{label(it)}</span>}
                     {count > 0 && (collapsed
@@ -265,7 +266,7 @@ function UserMenu() {
     <>
       <Popover width="w-72" button={(toggle) => (
         <button onClick={toggle} className="flex items-center gap-2 rounded-xl py-1 pl-1 pr-2 hover:bg-surface-2" aria-label="user menu">
-          <span className="grid size-9 place-items-center rounded-full bg-brand-grad text-xs font-bold text-white shadow-glow">{initials}</span>
+          <span className="grid size-9 place-items-center rounded-full bg-ink text-xs font-bold text-page ring-2 ring-brand/70">{initials}</span>
           <span className="hidden text-left lg:block"><span className="block max-w-[140px] truncate text-sm font-semibold leading-tight text-ink">{me.user.fullName}</span><span className="block text-[11px] leading-tight text-ink-2">{L(ROLES, me.user.role)}</span></span>
           <ChevronDown className="hidden size-4 text-ink-3 lg:block" />
         </button>
@@ -330,13 +331,10 @@ export function Shell() {
 
   const brandBlock = (rail: boolean) => (
     <div className={clsx('flex items-center gap-3 pb-5 pt-5', rail ? 'justify-center px-2' : 'px-5')}>
-      <div className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-brand-grad shadow-glow hairline-top">
-        <span className="text-lg font-black tracking-tighter text-white">F</span>
-      </div>
-      {!rail && (
+      {rail ? <LogoMark className="size-10 text-white" /> : (
         <div className="min-w-0">
-          <p className="text-[15px] font-bold leading-tight tracking-tight text-white">FOTON <span className="font-medium text-white/55">Service</span></p>
-          <p className="truncate text-[11px] text-white/45">{subtitle}</p>
+          <Logo />
+          {subtitle && <p className="mt-2.5 truncate border-l-2 border-[var(--dealer,var(--brand))] pl-2 text-[11px] font-medium text-white/55">{subtitle}</p>}
         </div>
       )}
     </div>
@@ -345,6 +343,7 @@ export function Shell() {
   return (
     <div className="flex h-full">
       <aside className={clsx('relative hidden shrink-0 flex-col bg-premium transition-[width] duration-300 lg:flex no-print', collapsed ? 'w-[76px]' : 'w-[252px]')}>
+        <div aria-hidden className="kerb h-[3px] w-full opacity-90" />
         {brandBlock(collapsed)}
         <Sidebar collapsed={collapsed} />
         <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'expand menu' : 'collapse menu'}
@@ -354,8 +353,9 @@ export function Shell() {
       </aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-[#050914]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
+          <div className="absolute inset-0 bg-[#08080b]/60 backdrop-blur-sm animate-fade" onClick={() => setMobile(false)} />
           <aside className="relative flex h-full w-[280px] flex-col bg-premium animate-slide-in">
+            <div aria-hidden className="kerb h-[3px] w-full opacity-90" />
             <button onClick={() => setMobile(false)} className="absolute right-3 top-5 rounded-lg p-1.5 text-white/70 hover:bg-white/10" aria-label="close"><X className="size-5" /></button>
             {brandBlock(false)}<Sidebar onNavigate={() => setMobile(false)} />
           </aside>
