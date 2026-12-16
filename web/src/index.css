@@ -1,14 +1,12 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/anuphan/wght.css';
-@import '@fontsource-variable/saira/wdth.css';
-@import '@fontsource-variable/saira/wdth-italic.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: 'Inter Variable', 'Anuphan Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Saira Variable', 'Inter Variable', 'Anuphan Variable', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Anuphan Variable', system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -125,12 +123,12 @@
   border-radius: 6px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
 }
-/* Upright technical display face for numbers */
+/* Large figures: Inter's display optical size, tabular and tightly set */
 @utility font-display {
   font-family: var(--font-display);
-  font-stretch: 104%;
+  font-optical-sizing: auto;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 @utility bg-brand-grad {
   background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
@@ -153,9 +151,10 @@ html, body, #root { height: 100%; }
 body {
   background: radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--brand) 7%, transparent), transparent 70%), var(--page);
   background-attachment: fixed;
-  color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01';
+  color: var(--ink); font-family: var(--font-sans); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: 'cv11', 'ss01', 'ss03';
 }
-h1, h2, h3 { letter-spacing: -0.01em; }
+h1, h2 { letter-spacing: -0.014em; }
+h3 { letter-spacing: -0.011em; }
 .dark .skew-plate { --plate: #2a2e33; }
 .tabular { font-variant-numeric: tabular-nums; }
 

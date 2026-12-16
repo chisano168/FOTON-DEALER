@@ -332,7 +332,7 @@ export default function CommandCenter() {
               </span>
               {s ? fmtDateTime(s.period.asOf, lang) : '…'}
             </div>
-            <h1 className="text-silver mt-2 text-[26px] font-semibold leading-tight tracking-tight sm:text-[32px]">{title}</h1>
+            <h1 className="mt-2 text-[26px] font-semibold leading-tight text-white sm:text-[32px]">{title}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 no-print">
             {can('briefing.view') && (
@@ -354,7 +354,7 @@ export default function CommandCenter() {
                 <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55"><span aria-hidden className="h-3 w-[3px] rounded-full bg-[#2fe0cf]" />{heroLabel[x.key]}</p>
                 <div className="mt-2 flex items-end gap-2">
                   <span className="font-display text-[36px] font-semibold leading-none text-white sm:text-[42px]">
-                    {!s ? '—' : v === null || v === undefined ? <span className="text-base text-white/40">{t('insufficient')}</span> : num(v as number, 1)}
+                    {!s ? '—' : v === null || v === undefined ? <span className="text-[15px] font-medium tracking-normal text-white/40">{t('insufficient')}</span> : num(v as number, 1)}
                   </span>
                   {d !== null && d !== 0 && (
                     <span className={clsx('mb-1 rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold tabular', good ? 'bg-emerald-400/15 text-emerald-300' : 'bg-rose-400/15 text-rose-300')}>

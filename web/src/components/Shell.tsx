@@ -331,7 +331,7 @@ export function Shell() {
 
   const brandBlock = (rail: boolean) => (
     <div className={clsx('flex items-center gap-3 pb-5 pt-5', rail ? 'justify-center px-2' : 'px-5')}>
-      {rail ? <LogoMark className="size-9" /> : (
+      {rail ? <LogoMark className="size-9 text-white" /> : (
         <div className="min-w-0">
           <Logo />
           {subtitle && <p className="mt-2.5 truncate border-l-2 border-[var(--dealer,var(--brand))] pl-2 text-[11px] font-medium text-white/55">{subtitle}</p>}

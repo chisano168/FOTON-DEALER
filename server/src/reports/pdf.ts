@@ -100,13 +100,12 @@ export function renderPdf(input: ReportInput): Promise<Buffer> {
   // ── Cover / header
   doc.rect(0, 0, doc.page.width, 92).fill(C.graphite);
   doc.rect(0, 90, doc.page.width, 2).fill('#00a19b');
-  // APEX mark: brushed-silver peak with a teal apex line (same geometry as the web logo)
-  doc.save().translate(36, 12).scale(0.62);
-  doc.path('M32 9 L56 55 H44.5 L32 31 L19.5 55 H8 Z').fill(doc.linearGradient(0, 9, 0, 55).stop(0, '#ffffff').stop(0.5, '#c9ced3').stop(1, '#7d858d'));
-  doc.path('M24.5 44 H39.5 L42.6 50 H21.4 Z').fill('#00c4b4');
+  // APEX mark: single-colour peak (same geometry as the web logo)
+  doc.save().translate(38, 14).scale(0.56);
+  doc.path('M32 8 L56 54 H44 L32 30 L20 54 H8 Z M27.5 46 H36.5 L39 51 H25 Z').fill('#ffffff', 'even-odd');
   doc.restore();
-  doc.fillColor('#ffffff').font('B').fontSize(20).text('APEX', 78, 18, { characterSpacing: 5, lineBreak: false });
-  const markW = doc.widthOfString('APEX', { characterSpacing: 5 });
+  doc.fillColor('#ffffff').font('B').fontSize(20).text('APEX', 78, 18, { characterSpacing: 4, lineBreak: false });
+  const markW = doc.widthOfString('APEX', { characterSpacing: 4 });
   doc.font('R').fontSize(8).fillColor('#a3a8ae').text('AFTERSALES COMMAND', 78 + markW + 12, 27, { characterSpacing: 2, lineBreak: false });
   doc.fillColor('#ffffff').font('S').fontSize(13).text(`${lbl(input.type, lang)} — ${lbl('reportTitle', lang)}`, 40, 54);
   doc.fillColor('#c9d2df').font('R').fontSize(9)
