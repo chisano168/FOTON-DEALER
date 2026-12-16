@@ -1,5 +1,7 @@
 # Deploy on Oracle Cloud Always Free (no cost, no PC left running)
 
+*ฉบับภาษาไทย: [DEPLOY_ORACLE_FREE.th.md](DEPLOY_ORACLE_FREE.th.md)*
+
 This guide puts APEX Aftersales Platform on a free cloud server, so your own computer can be switched off. Dealers open a normal HTTPS web address in their browser.
 
 **Time needed:** about 45 minutes · **Skills needed:** copy and paste · **Cost:** ฿0
