@@ -47,7 +47,7 @@ export function LoginPage() {
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           <Logo className="[&_svg]:size-10" />
           <div className="max-w-xl animate-fade-up">
-            <p className={clsx('mb-5 flex items-center gap-2 font-semibold text-white/50', lang === 'th' ? 'text-[13px]' : 'text-[11px] uppercase tracking-[0.28em]')}><span className="size-1.5 rounded-full bg-[#2fe0cf]" />{lang === 'th' ? 'ระบบงานบริการหลังการขาย เครือข่ายผู้จำหน่าย FOTON' : 'Aftersales platform for the FOTON dealer network'}</p>
+            <p className={clsx('mb-5 flex items-center gap-2 font-semibold text-white/50', lang === 'th' ? 'text-[13px]' : 'text-[11px] uppercase tracking-[0.28em]')}><span className="size-1.5 rounded-full bg-[#2fe0cf]" />{lang === 'th' ? 'สำหรับเครือข่ายผู้จำหน่าย FOTON' : 'For the FOTON dealer network'}</p>
             <h1 className={clsx('text-[50px] font-semibold', lang === 'th' ? 'leading-[1.35]' : 'leading-[1.08] tracking-[-0.01em]')}><span className="text-white">{lang === 'th' ? <>ทุกคัน ทุกงานซ่อม<br /></> : <>Every vehicle.<br />Every repair.<br /></>}</span><span className="text-white/45">{lang === 'th' ? 'ส่งมอบตรงเวลา' : 'On time.'}</span></h1>
             <div className="mt-10 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10">
               {(lang === 'th' ? [['01', 'รับรถ'], ['02', 'ซ่อม & อะไหล่'], ['03', 'ส่งมอบ']] : [['01', 'Reception'], ['02', 'Repair & parts'], ['03', 'Delivery']]).map(([k, v], i) => (

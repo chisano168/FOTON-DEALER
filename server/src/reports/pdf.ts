@@ -30,7 +30,7 @@ const d = (x: Date | string | null | undefined) => (x ? (typeof x === 'string' ?
 
 export function renderPdf(input: ReportInput): Promise<Buffer> {
   const { lang, snapshot: s } = input;
-  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margins: { top: 54, bottom: 46, left: 40, right: 40 }, bufferPages: true, info: { Title: `${lbl(input.type, lang)} ${s.period.from}`, Author: input.organization, Creator: 'APEX Aftersales Command' } });
+  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margins: { top: 54, bottom: 46, left: 40, right: 40 }, bufferPages: true, info: { Title: `${lbl(input.type, lang)} ${s.period.from}`, Author: input.organization, Creator: 'APEX Aftersales Platform' } });
   doc.registerFont('R', fontPath('Sarabun-Regular.ttf'));
   doc.registerFont('B', fontPath('Sarabun-Bold.ttf'));
   doc.registerFont('S', fontPath('Sarabun-SemiBold.ttf'));
@@ -106,7 +106,7 @@ export function renderPdf(input: ReportInput): Promise<Buffer> {
   doc.restore();
   doc.fillColor('#ffffff').font('B').fontSize(20).text('APEX', 78, 18, { characterSpacing: 4, lineBreak: false });
   const markW = doc.widthOfString('APEX', { characterSpacing: 4 });
-  doc.font('R').fontSize(8).fillColor('#a3a8ae').text('AFTERSALES COMMAND', 78 + markW + 12, 27, { characterSpacing: 2, lineBreak: false });
+  doc.font('R').fontSize(8).fillColor('#a3a8ae').text('AFTERSALES PLATFORM', 78 + markW + 12, 27, { characterSpacing: 2, lineBreak: false });
   doc.fillColor('#ffffff').font('S').fontSize(13).text(`${lbl(input.type, lang)} — ${lbl('reportTitle', lang)}`, 40, 54);
   doc.fillColor('#c9d2df').font('R').fontSize(9)
     .text(`${lbl('period', lang)}: ${s.period.from}${s.period.to !== s.period.from ? ` – ${s.period.to}` : ''}   ·   ${lbl('asOf', lang)}: ${fmtDateTime(s.period.asOf)} (Asia/Bangkok)   ·   ${lbl('generated', lang)}: ${fmtDateTime(s.period.generatedAt)}   ·   ${lbl('scope', lang)}: ${input.scopeLabel}`, 40, 74, { width: W });

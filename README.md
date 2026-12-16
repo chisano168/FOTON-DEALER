@@ -1,4 +1,4 @@
-# APEX Aftersales Command
+# APEX Aftersales Platform
 
 **Regional Aftersales Intelligence & Workshop Management for the FOTON dealer network**
 

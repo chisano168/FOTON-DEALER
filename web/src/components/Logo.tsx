@@ -20,7 +20,7 @@ export function Logo({ tone = 'light', tagline = true, className }: { tone?: 'li
       <LogoMark className="size-9 shrink-0" />
       <span className="leading-none">
         <span className="block text-[19px] font-semibold tracking-[0.2em]">APEX</span>
-        {tagline && <span className="mt-1.5 block text-[9px] font-medium uppercase tracking-[0.3em] opacity-50">Aftersales Command</span>}
+        {tagline && <span className="mt-1.5 block text-[9px] font-medium uppercase tracking-[0.3em] opacity-50">Aftersales Platform</span>}
       </span>
     </span>
   );

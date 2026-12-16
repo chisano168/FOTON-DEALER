@@ -1,6 +1,6 @@
 # Installation Guide
 
-This guide installs APEX Aftersales Command on one server: a Windows PC, a Linux machine or a small office server that stays switched on. Dealers never install anything; they use a web browser.
+This guide installs APEX Aftersales Platform on one server: a Windows PC, a Linux machine or a small office server that stays switched on. Dealers never install anything; they use a web browser.
 
 ## 1. Requirements
 
